@@ -347,3 +347,134 @@
   visibility: visible;
 }
 
+/* the action bar under the header row: the controller's state, then the run commands */
+.plc-actbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--divider);
+  background: light-dark(#fbfbfc, #1b1c1f);
+  font: 11px ui-sans-serif, system-ui, sans-serif;
+}
+
+.plc-actbar-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--divider);
+}
+
+.plc-cpu {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 58px;
+  padding: 2px 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 3px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+}
+
+.plc-cpu-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.plc-cpu-run {
+  color: light-dark(#1f7a3d, #5fd38a);
+  border-color: currentColor;
+}
+
+.plc-cpu-error {
+  color: var(--danger);
+  border-color: currentColor;
+}
+
+.plc-act {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border: 1px solid var(--line-soft);
+  border-radius: 3px;
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.plc-act:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.plc-act-run:not(:disabled) svg {
+  color: light-dark(#1f7a3d, #5fd38a);
+}
+
+.plc-act-stop:not(:disabled) svg {
+  color: var(--danger);
+}
+
+/* the tabs of the opened blocks */
+.plc-tabs {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 4px 8px 0;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--divider);
+  background: light-dark(#f4f4f5, #212327);
+}
+
+.plc-tab {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  border: 1px solid var(--line-soft);
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+  background: light-dark(#ebecef, #2a2c31);
+  color: var(--text-dim);
+}
+
+.plc-tab.active {
+  background: var(--selected);
+  color: var(--text-strong);
+  border-color: light-dark(#4f90e2, #4a8fe7);
+}
+
+.plc-tab-main,
+.plc-tab-close {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 11px ui-sans-serif, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.plc-tab-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px 3px 9px;
+  white-space: nowrap;
+}
+
+.plc-tab-close {
+  display: inline-flex;
+  padding: 4px 6px;
+  border-radius: 3px;
+  opacity: 0.6;
+}
+
+.plc-tab-close:hover {
+  opacity: 1;
+  background: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.1));
+}

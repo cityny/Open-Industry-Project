@@ -37,6 +37,8 @@ import { usePlcPanelWindow } from './plcPanelWindow'
 import { usePlcFaults } from './plcFaults'
 import { CompiledProgram } from './CompiledProgram'
 import { PlcFileMenu } from './PlcFileMenu'
+import { PlcActionBar } from './PlcActionBar'
+import { PlcBlockTabs } from './PlcBlockTabs'
 import { providePlcReading } from '../../program/plcReading'
 import { CheckIcon, CopyIcon, DockIcon, ExternalLinkIcon, FoldIcon, MaximizeIcon } from '../toolbarIcons'
 import { defineMessages, t } from '../../../core/i18n'
@@ -1184,6 +1186,8 @@ export function StEditor({ store, state, controller, docked = false, viewOnly = 
               )}
               {commandsEl}
             </div>
+            {codeShown && !viewOnly && <PlcActionBar running={state.running} attached={attached} faulted={error !== null || errorInController} />}
+            {codeShown && <PlcBlockTabs blocks={blocks} typeNames={typeNames} marks={marks} activeBlock={activeBlock} onOpen={openBlock} />}
             {foreignDialect !== null && (
               <div style={dialectBanner} role="status" data-testid="st-foreign-dialect">
                 ⚠ {dialectRefusal(foreignDialect)}
