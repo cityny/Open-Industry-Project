@@ -225,6 +225,11 @@
   padding-left: 14px;
 }
 
+/* the folder that holds the program-code groups: its groups are not boxed in again */
+.org-folder > .org-children > .org-section {
+  border-bottom: 0;
+}
+
 .org-row {
   display: flex;
   flex-wrap: wrap;

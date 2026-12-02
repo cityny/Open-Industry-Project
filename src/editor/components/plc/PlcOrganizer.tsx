@@ -73,6 +73,8 @@ const M = defineMessages('plcOrganizer', {
   taskNewLadder: 'New ladder program',
   taskNewLadderHint: 'A new PROGRAM written as ladder, run by this task: it opens on the ladder sheet',
   pinned: 'It runs the statements outside every PROGRAM. Move them into a PROGRAM first',
+  groupProgramBlocks: 'Program blocks',
+  groupProgramBlocksHint: 'Every block that holds program code: programs, function blocks and functions',
   groupPrograms: 'Programs',
   addProgram: 'Add a program',
   groupFunctionBlocks: 'Function Blocks',
@@ -378,6 +380,32 @@ export function PlcOrganizer(props: PlcOrganizerProps): ReactElement {
     )
   }
 
+  /** The folder the program-code groups sit in: one place to find every block, as a project tree lays them out. */
+  const programBlocksFolder = (ctx: TreeCtx): ReactElement => {
+    const key = 'programBlocks'
+    const title = t(M.groupProgramBlocks)
+    const closed = ctx.isFolded(key)
+    const count = groups.programs.length + groups.functionBlocks.length + groups.functions.length
+    return (
+      <div className="org-section org-folder" data-testid="org-group" data-group={key} role="group" aria-label={title}>
+        <div className="org-head top" role="button" tabIndex={0} aria-expanded={!closed} title={t(M.groupProgramBlocksHint)} onClick={() => ctx.toggle(key)} onKeyDown={(e) => e.key === 'Enter' && ctx.toggle(key)}>
+          <span className="org-fold" aria-hidden="true">
+            <FoldIcon closed={closed} />
+          </span>
+          <span className="org-title">{title}</span>
+          <span className="org-count">{count}</span>
+        </div>
+        {!closed && (
+          <div className="org-children" role="group">
+            {blockGroup(ctx, 'programs', M.groupPrograms, groups.programs, 'programPou', M.addProgram, ctx.draftField(undefined))}
+            {blockGroup(ctx, 'functionBlocks', M.groupFunctionBlocks, groups.functionBlocks, 'functionBlock', M.addFunctionBlock)}
+            {blockGroup(ctx, 'functions', M.groupFunctions, groups.functions, 'function', M.addFunction)}
+          </div>
+        )}
+      </div>
+    )
+  }
+
   const content: OrganizerContent = {
     newMenu: (ctx) => ({
       title: t(M.newMenuTitle),
@@ -427,9 +455,7 @@ export function PlcOrganizer(props: PlcOrganizerProps): ReactElement {
     unscheduled: (tree) => [...(tree.topLevelUnrun ? [null] : []), ...tree.unscheduled],
     groups: (ctx) => (
       <>
-        {blockGroup(ctx, 'programs', M.groupPrograms, groups.programs, 'programPou', M.addProgram, ctx.draftField(undefined))}
-        {blockGroup(ctx, 'functionBlocks', M.groupFunctionBlocks, groups.functionBlocks, 'functionBlock', M.addFunctionBlock)}
-        {blockGroup(ctx, 'functions', M.groupFunctions, groups.functions, 'function', M.addFunction)}
+        {programBlocksFolder(ctx)}
         {blockGroup(ctx, 'dataTypes', M.groupDataTypes, groups.dataTypes, 'type', M.addDataTypes)}
         {blockGroup(ctx, 'globals', M.groupGlobals, groups.globals, 'global', M.addGlobals)}
       </>
