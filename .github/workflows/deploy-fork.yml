@@ -1,0 +1,60 @@
+name: Deploy fork to Cloudflare Pages
+
+# Despliegue del fork (cityny) en Cloudflare Pages, plan gratuito. Va en un archivo aparte para no chocar
+# con deploy-pages.yml del proyecto original al traer cambios de upstream.
+# Requiere los secretos CLOUDFLARE_API_TOKEN (Account > Cloudflare Pages > Edit) y CLOUDFLARE_ACCOUNT_ID.
+on:
+  push:
+    branches:
+      - mejoras
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fork-pages-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PAGES_PROJECT: oip-cityny
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Build
+        run: npm run build
+
+      - name: Create Pages project (once)
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        continue-on-error: true
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: '4.132.0'
+          command: pages project create ${{ env.PAGES_PROJECT }} --production-branch=main
+
+      - name: Deploy
+        id: deploy
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: '4.132.0'
+          command: pages deploy dist --project-name=${{ env.PAGES_PROJECT }} --branch=main
+
+      - name: Summary
+        run: |
+          echo "### Cloudflare Pages" >> $GITHUB_STEP_SUMMARY
+          echo "URL: ${{ steps.deploy.outputs.deployment-url }}" >> $GITHUB_STEP_SUMMARY
