@@ -59,9 +59,10 @@ Created from the D1 console on 2026-12-04. To rebuild: create the database, past
 - **History:** the last 30 versions of each project are kept; older ones are deleted on each save to stay inside the free 10 GB.
 - **Client:** `src/editor/cloud/`. `cloudApi.ts` talks to the API; `cloudSync.ts` saves after each change to the project
   (`store.onProjectPersisted`) once editing has paused for 20 seconds. The project is uploaded as a `.oip`, the same archive Export Project makes.
-- **Panel:** File menu > Cloud Projects… (`components/CloudProjectsOverlay.tsx`). It holds the access key (kept in this browser only), the automatic
+- **Panel:** File menu > Cloud Projects… (`components/CloudProjectsOverlay.tsx`). It holds the automatic
   save switch, a Save now button and the list of cloud projects, each to open or delete. Opening one is an import: it asks first, opens as a new
   local project and links it to the cloud project, so later saves go to the same cloud entry.
+- **Delete:** moves the project to a trash for 30 days, then the next save purges it (archives and rows).
 - **Not saved:** the built-in example, a shared room and a view-only link.
 - **Conflicts:** none are detected. Two devices saving the same project overwrite each other's current version, but every earlier
   version is kept, so nothing is lost for 30 saves. Use one device at a time.
@@ -69,10 +70,26 @@ Created from the D1 console on 2026-12-04. To rebuild: create the database, past
 
 ## Security
 
-- The bucket has no public access and no public URL. Every read and write goes through a Pages Function that checks a secret key.
-- The key is a Pages secret (`CLOUD_SAVE_KEY`), never committed and never in the build. The browser stores it only on the owner's
-  devices.
-- API tokens used for deploys are scoped to the minimum (Pages edit). If one is pasted anywhere it must be revoked and replaced.
+**Current mode: open.** The Pages variable `CLOUD_AUTH=open` (set by the deploy workflow) lets anyone who can reach
+`oip-cityny.pages.dev` list, save, open and delete projects, with no key. This was chosen on 2026-12-04 so the owner has nothing to type, until a sign-in exists.
+What that risks: a stranger who finds the address can read the projects, overwrite them or fill the store. What limits it:
+
+- calls must carry the header `x-oip-app: 1` and must not be cross-site, which stops other websites from calling it but not a script;
+- at most 100 projects and 5 GB of archives in total, and 90 MB per archive (a full store answers 507);
+- a project is never overwritten in place (every save is a new version, the last 30 kept);
+- a delete goes to a trash for 30 days (`projects.deleted_at`); the archives stay and the project can be restored from the D1 console
+  with `UPDATE projects SET deleted_at = NULL WHERE id = '...'`.
+
+Treat project contents as readable by anyone with the address. Do not keep secrets in a project, and do not share the address.
+
+**Key mode.** Without `CLOUD_AUTH=open`, every call needs `Authorization: Bearer <CLOUD_SAVE_KEY>` (a Pages secret) and the answer is 401 otherwise.
+To go back: remove `CLOUD_AUTH` from the Pages variables and the deploy workflow step, and the browser side needs a key field again (git history has it).
+
+**When a sign-in is added**, replace the `open` check in `functions/api/cloud/[[path]].js` with it, and delete the `CLOUD_AUTH` step.
+Cloudflare Access is the no-code option (Zero Trust must be activated on the account first).
+
+The bucket has no public access and no public URL: every read and write goes through the Function. API tokens used for deploys are scoped to the minimum
+(Pages edit). If one is pasted anywhere it must be revoked and replaced.
 
 ## Backups and limits
 
@@ -85,6 +102,8 @@ Created from the D1 console on 2026-12-04. To rebuild: create the database, past
 - [x] R2 bucket `oip-projects` created (2026-12-04)
 - [x] D1 database `oip-projects-db` created with the schema above (2026-12-04)
 - [x] Both bound to the Pages project `oip-cityny` for production, as `OIP_BUCKET` (R2) and `OIP_DB` (D1) (2026-12-04). Preview deployments have no bindings yet.
-- [x] Pages secret `CLOUD_SAVE_KEY` set by the owner (2026-12-04)
+- [x] Pages secret `CLOUD_SAVE_KEY` set by the owner (2026-12-04); unused while `CLOUD_AUTH=open`
+- [x] Open mode with limits and a 30-day trash; `projects.deleted_at` added to D1 (`ALTER TABLE projects ADD COLUMN deleted_at TEXT`) (2026-12-04)
+- [ ] Sign-in to replace open mode
 - [x] Pages Function and the browser client with automatic save, and the Cloud Projects panel (2026-12-04)
 - [ ] Weekly backup job
