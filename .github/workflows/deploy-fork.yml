@@ -45,6 +45,18 @@ jobs:
           wranglerVersion: '4.132.0'
           command: pages project create ${{ env.PAGES_PROJECT }} --production-branch=main
 
+      - name: Set the cloud save access mode
+        # Production variable CLOUD_AUTH: "open" lets the owner use the cloud save without a key, with the limits in
+        # functions/api/cloud. Remove it (and set the CLOUD_SAVE_KEY secret) to require a key. docs/cloud-storage.md.
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          curl -sS -X PATCH "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/pages/projects/${{ env.PAGES_PROJECT }}" \
+            -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" \
+            --data '{"deployment_configs":{"production":{"env_vars":{"CLOUD_AUTH":{"type":"plain_text","value":"open"}}}}}' \
+            | jq '{success, errors, vars: (.result.deployment_configs.production.env_vars | keys), d1: (.result.deployment_configs.production.d1_databases | keys), r2: (.result.deployment_configs.production.r2_buckets | keys)}'
+
       - name: Deploy
         id: deploy
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
