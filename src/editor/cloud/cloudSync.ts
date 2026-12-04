@@ -5,7 +5,7 @@
 import { currentDocumentId } from '../project/documentStore'
 import { projectOipBytes } from '../project/projectFile'
 import type { EditorStore } from '../store/store'
-import { adoptPendingOpen, autoSaveOn, cloudIdOf, CloudError, cloudKey, saveCloudProject } from './cloudApi'
+import { adoptPendingOpen, autoSaveOn, cloudIdOf, CloudError, saveCloudProject } from './cloudApi'
 
 /** How long editing must pause before the project is sent. */
 const QUIET_MS = 20_000
@@ -42,10 +42,10 @@ function notSavable(store: EditorStore): boolean {
   return s.readOnly || s.collab || s.demoSession
 }
 
-/** Upload the open project now. Resolves false when there was nothing to send (no key, not a project of one's own). */
+/** Upload the open project now. Resolves false when there was nothing to send (not a project of one's own). */
 export async function saveToCloudNow(store: EditorStore, note?: string): Promise<boolean> {
   const doc = currentDocumentId()
-  if (cloudKey() === null || doc === null || notSavable(store)) return false
+  if (doc === null || notSavable(store)) return false
   if (inFlight) {
     again = true
     return true

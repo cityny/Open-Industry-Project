@@ -1,7 +1,6 @@
-// The browser's side of the fork's cloud save (functions/api/cloud, docs/cloud-storage.md). The key the owner set as the
-// Pages secret CLOUD_SAVE_KEY is kept in this browser only, and sent with every call.
+// The browser's side of the fork's cloud save (functions/api/cloud, docs/cloud-storage.md). The site is open to its one
+// owner for now (CLOUD_AUTH=open), so a call carries no key; a sign-in will replace that.
 
-const KEY = 'oip-cloud/key'
 const AUTO = 'oip-cloud/auto'
 const LINKS = 'oip-cloud/links'
 const PENDING = 'oip-cloud/pending-open'
@@ -17,7 +16,7 @@ export interface CloudProject {
   size: number | null
 }
 
-/** A call that did not succeed: `status` 401 is a wrong key, 503 a site with no cloud save set up, 0 no connection. */
+/** A call that did not succeed: 403 a refused request, 503 a site with no cloud save set up, 507 a full store, 0 no connection. */
 export class CloudError extends Error {
   constructor(readonly status: number) {
     super(`cloud save: ${status}`)
@@ -41,9 +40,7 @@ function write(key: string, value: string | null): void {
   }
 }
 
-export const cloudKey = (): string | null => read(KEY)
-export const setCloudKey = (key: string | null): void => write(KEY, key && key.trim() !== '' ? key.trim() : null)
-export const autoSaveOn = (): boolean => read(AUTO) === '1' && cloudKey() !== null
+export const autoSaveOn = (): boolean => read(AUTO) === '1'
 export const setAutoSave = (on: boolean): void => write(AUTO, on ? '1' : null)
 
 /** Which cloud project a local document is kept as: its own id, unless it was opened from the cloud (adoptPendingOpen). */
@@ -78,11 +75,10 @@ export function adoptPendingOpen(docId: string): void {
 }
 
 async function call(path: string, init: RequestInit = {}): Promise<Response> {
-  const key = cloudKey()
-  if (key === null) throw new CloudError(401)
   let res: Response
   try {
-    res = await fetch(`${BASE}${path}`, { ...init, headers: { ...(init.headers as Record<string, string> | undefined), authorization: `Bearer ${key}` } })
+    // x-oip-app makes a call from another site need a preflight, which the API never answers
+    res = await fetch(`${BASE}${path}`, { ...init, headers: { ...(init.headers as Record<string, string> | undefined), 'x-oip-app': '1' } })
   } catch {
     throw new CloudError(0)
   }

@@ -1,12 +1,20 @@
 // Cloud save for the fork: the projects of this site's owner, kept in R2 (the archives) and D1 (the list and history).
-// Bindings (Pages > Settings > Bindings): OIP_BUCKET (R2) and OIP_DB (D1). Secret: CLOUD_SAVE_KEY, the key the owner's
-// browser sends as "Authorization: Bearer <key>". Nothing here is public: with no key, or a wrong one, every route is 401.
+// Bindings (Pages > Settings > Bindings): OIP_BUCKET (R2) and OIP_DB (D1).
+//
+// Access has two modes. With the variable CLOUD_AUTH set to "open", anyone who can reach the site can use it, with the limits
+// below as the only guard: this is for one owner before a sign-in exists, and docs/cloud-storage.md says what it risks. Without
+// it, every call needs "Authorization: Bearer <CLOUD_SAVE_KEY>" and the answer is 401 otherwise. A sign-in replaces both.
 // docs/cloud-storage.md describes the layout, the limits and how to rebuild it.
 
 /** The largest archive accepted. A Pages Function takes bodies up to 100 MB, so this stays under it. */
 const MAX_BYTES = 90 * 1024 * 1024
 /** Versions kept per project. The oldest go on every save, so the free 10 GB of R2 is not outgrown by history. */
 const KEEP_VERSIONS = 30
+/** Open mode only: how many projects and how many bytes of archives the store accepts, so a stranger cannot fill the free tier. */
+const MAX_PROJECTS = 100
+const MAX_TOTAL_BYTES = 5 * 1024 * 1024 * 1024
+/** A deleted project waits this long before its archives go, so a delete can be undone from the database. */
+const TRASH_DAYS = 30
 const ID = /^[A-Za-z0-9_-]{6,80}$/
 
 const json = (body, status = 200) =>
@@ -29,8 +37,12 @@ async function authorized(request, key) {
 }
 
 export async function onRequest({ request, env, params }) {
-  if (!env.CLOUD_SAVE_KEY || !env.OIP_BUCKET || !env.OIP_DB) return json({ error: 'not configured' }, 503)
-  if (!(await authorized(request, env.CLOUD_SAVE_KEY))) return json({ error: 'unauthorized' }, 401)
+  const open = env.CLOUD_AUTH === 'open'
+  if (!env.OIP_BUCKET || !env.OIP_DB || (!open && !env.CLOUD_SAVE_KEY)) return json({ error: 'not configured' }, 503)
+  if (open) {
+    // a speed bump, not a lock: a page of another site cannot make this call, a script outside a browser still can
+    if (request.headers.get('x-oip-app') !== '1' || request.headers.get('sec-fetch-site') === 'cross-site') return json({ error: 'forbidden' }, 403)
+  } else if (!(await authorized(request, env.CLOUD_SAVE_KEY))) return json({ error: 'unauthorized' }, 401)
   const parts = Array.isArray(params.path) ? params.path : params.path ? [params.path] : []
   if (parts[0] !== 'projects') return json({ error: 'not found' }, 404)
   const id = parts[1]
@@ -42,7 +54,7 @@ export async function onRequest({ request, env, params }) {
     if (method !== 'GET') return json({ error: 'method not allowed' }, 405)
     const { results } = await env.OIP_DB.prepare(
       'SELECT p.id, p.name, p.current_version AS version, p.updated_at AS updatedAt, v.size_bytes AS size ' +
-        'FROM projects p LEFT JOIN versions v ON v.project_id = p.id AND v.version = p.current_version ORDER BY p.updated_at DESC',
+        'FROM projects p LEFT JOIN versions v ON v.project_id = p.id AND v.version = p.current_version WHERE p.deleted_at IS NULL ORDER BY p.updated_at DESC',
     ).all()
     return json({ projects: results })
   }
@@ -62,7 +74,7 @@ export async function onRequest({ request, env, params }) {
     const row = await env.OIP_DB.prepare(
       'SELECT p.name, v.r2_key FROM projects p JOIN versions v ON v.project_id = p.id AND v.version = ' +
         (want === null ? 'p.current_version' : '?') +
-        ' WHERE p.id = ?',
+        ' WHERE p.id = ? AND p.deleted_at IS NULL',
     )
       .bind(...(want === null ? [id] : [Number(want), id]))
       .first()
@@ -92,6 +104,10 @@ export async function onRequest({ request, env, params }) {
       await env.OIP_DB.prepare('UPDATE projects SET name = ?, updated_at = ? WHERE id = ?').bind(name, now, id).run()
       return json({ unchanged: true, version: current.version, sha256: sha })
     }
+    if (open) {
+      const totals = await env.OIP_DB.prepare('SELECT (SELECT COUNT(*) FROM projects WHERE deleted_at IS NULL) AS projects, (SELECT COALESCE(SUM(size_bytes), 0) FROM versions) AS bytes').first()
+      if ((!current && totals.projects >= MAX_PROJECTS) || totals.bytes + body.byteLength > MAX_TOTAL_BYTES) return json({ error: 'storage limit reached' }, 507)
+    }
     const version = (current?.version ?? 0) + 1
     const key = `projects/${id}/v${version}.oip`
     // the archive first, then the rows that name it: a failure between them leaves an unreferenced object, never a row that points at nothing
@@ -100,7 +116,7 @@ export async function onRequest({ request, env, params }) {
       await env.OIP_DB.batch([
         env.OIP_DB.prepare(
           'INSERT INTO projects (id, name, current_version, created_at, updated_at) VALUES (?, ?, ?, ?, ?) ' +
-            'ON CONFLICT(id) DO UPDATE SET name = excluded.name, current_version = excluded.current_version, updated_at = excluded.updated_at',
+            'ON CONFLICT(id) DO UPDATE SET name = excluded.name, current_version = excluded.current_version, updated_at = excluded.updated_at, deleted_at = NULL',
         ).bind(id, name, version, now, now),
         env.OIP_DB.prepare('INSERT INTO versions (project_id, version, r2_key, size_bytes, sha256, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(
           id,
@@ -123,15 +139,26 @@ export async function onRequest({ request, env, params }) {
       await env.OIP_BUCKET.delete(old.results.map((r) => r.r2_key))
       await env.OIP_DB.prepare('DELETE FROM versions WHERE project_id = ? AND version <= ?').bind(id, version - KEEP_VERSIONS).run()
     }
+    await purgeTrash(env, now)
     return json({ version, sha256: sha, size: body.byteLength })
   }
 
   if (method === 'DELETE') {
-    const all = await env.OIP_DB.prepare('SELECT r2_key FROM versions WHERE project_id = ?').bind(id).all()
-    if (all.results.length > 0) await env.OIP_BUCKET.delete(all.results.map((r) => r.r2_key))
-    await env.OIP_DB.batch([env.OIP_DB.prepare('DELETE FROM versions WHERE project_id = ?').bind(id), env.OIP_DB.prepare('DELETE FROM projects WHERE id = ?').bind(id)])
+    // moved to the trash: the archives stay until TRASH_DAYS have passed (purgeTrash), so a delete can be undone from the database
+    await env.OIP_DB.prepare('UPDATE projects SET deleted_at = ? WHERE id = ?').bind(new Date().toISOString(), id).run()
     return json({ deleted: true })
   }
 
   return json({ error: 'method not allowed' }, 405)
+}
+
+/** Remove the archives and rows of projects that have been in the trash for TRASH_DAYS. */
+async function purgeTrash(env, now) {
+  const cutoff = new Date(new Date(now).getTime() - TRASH_DAYS * 86400000).toISOString()
+  const gone = await env.OIP_DB.prepare('SELECT id FROM projects WHERE deleted_at IS NOT NULL AND deleted_at < ?').bind(cutoff).all()
+  for (const { id } of gone.results) {
+    const keys = await env.OIP_DB.prepare('SELECT r2_key FROM versions WHERE project_id = ?').bind(id).all()
+    if (keys.results.length > 0) await env.OIP_BUCKET.delete(keys.results.map((r) => r.r2_key))
+    await env.OIP_DB.batch([env.OIP_DB.prepare('DELETE FROM versions WHERE project_id = ?').bind(id), env.OIP_DB.prepare('DELETE FROM projects WHERE id = ?').bind(id)])
+  }
 }

@@ -1,0 +1,31 @@
+name: Set Pages variable (one-off)
+
+# Sets one plain-text variable on the production environment of the Pages project, through the Cloudflare API with the
+# deploy token. Run by hand; the existing variables, secrets and bindings are left as they are.
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: Variable name
+        required: true
+      value:
+        description: Variable value
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  set:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Patch the project
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          VAR_NAME: ${{ inputs.name }}
+          VAR_VALUE: ${{ inputs.value }}
+        run: |
+          body=$(jq -n --arg n "$VAR_NAME" --arg v "$VAR_VALUE" '{deployment_configs:{production:{env_vars:{($n):{type:"plain_text",value:$v}}}}}')
+          curl -sS -X PATCH "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/pages/projects/oip-cityny" \
+            -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" --data "$body" | jq '{success, errors, vars: (.result.deployment_configs.production.env_vars | keys), bindings: [(.result.deployment_configs.production.d1_databases // {} | keys), (.result.deployment_configs.production.r2_buckets // {} | keys)]}'

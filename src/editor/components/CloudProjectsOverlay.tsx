@@ -8,13 +8,11 @@ import {
   clearPendingOpen,
   cloudIdOf,
   CloudError,
-  cloudKey,
   deleteCloudProject,
   fetchCloudProject,
   listCloudProjects,
   markPendingOpen,
   setAutoSave,
-  setCloudKey,
   type CloudProject,
 } from '../cloud/cloudApi'
 import { getCloudStatus, saveToCloudNow, startCloudAutoSave, subscribeCloudStatus } from '../cloud/cloudSync'
@@ -25,10 +23,6 @@ const M = defineMessages('cloud', {
   title: 'Cloud projects',
   close: 'Close',
   intro: 'Your projects kept in your own cloud storage. Opening one loads it as a project here, and the one you have open now stays under Projects.',
-  keyLabel: 'Access key',
-  keyHint: 'The key set as CLOUD_SAVE_KEY on the site. It is kept in this browser only.',
-  keySave: 'Use this key',
-  keyForget: 'Forget the key',
   auto: 'Save this project to the cloud automatically',
   autoHint: 'A moment after you stop editing, the project is sent. Earlier versions are kept.',
   saveNow: 'Save now',
@@ -45,7 +39,8 @@ const M = defineMessages('cloud', {
   statusSaving: 'Saving to the cloud…',
   statusSaved: 'Saved to the cloud.',
   statusSavedAt: 'Saved to the cloud at {time}.',
-  errorKey: 'The cloud rejected the key. Check it and try again.',
+  errorRefused: 'The cloud refused that request.',
+  errorFull: 'The cloud storage is full.',
   errorOffline: 'The cloud could not be reached. Check the connection.',
   errorNotSet: 'This site has no cloud save set up.',
   errorOther: 'The cloud could not do that ({status}).',
@@ -59,7 +54,8 @@ const M = defineMessages('cloud', {
 
 function errorText(e: unknown): string {
   const status = e instanceof CloudError ? e.status : 0
-  if (status === 401) return t(M.errorKey)
+  if (status === 401 || status === 403) return t(M.errorRefused)
+  if (status === 507) return t(M.errorFull)
   if (status === 0) return t(M.errorOffline)
   if (status === 503 || status === 404) return t(M.errorNotSet)
   return t(M.errorOther, { status })
@@ -88,8 +84,6 @@ function relativeTime(iso: string): string {
  * from or delete. Opening one is an import, so it asks first and reloads into it, like opening a file.
  */
 export function CloudProjectsOverlay({ store, state, controller, onClose }: { store: EditorStore; state: EditorState; controller: EditorController | null; onClose: () => void }) {
-  const [key, setKey] = useState<string | null>(cloudKey())
-  const [draft, setDraft] = useState('')
   const [auto, setAuto] = useState(autoSaveOn())
   const [projects, setProjects] = useState<CloudProject[] | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -100,7 +94,6 @@ export function CloudProjectsOverlay({ store, state, controller, onClose }: { st
   const savable = !state.readOnly && !state.collab && !state.demoSession && here !== null
 
   const refresh = useCallback(() => {
-    if (cloudKey() === null) return
     setError(null)
     listCloudProjects()
       .then(setProjects)
@@ -109,20 +102,8 @@ export function CloudProjectsOverlay({ store, state, controller, onClose }: { st
         setError(errorText(e))
       })
   }, [])
-  useEffect(refresh, [refresh, key, status.at])
+  useEffect(refresh, [refresh, status.at])
 
-  const applyKey = (): void => {
-    setCloudKey(draft)
-    setKey(cloudKey())
-    setDraft('')
-  }
-  const forgetKey = (): void => {
-    setCloudKey(null)
-    setAutoSave(false)
-    setAuto(false)
-    setKey(null)
-    setProjects(null)
-  }
   const toggleAuto = (on: boolean): void => {
     setAutoSave(on)
     setAuto(on)
@@ -159,11 +140,9 @@ export function CloudProjectsOverlay({ store, state, controller, onClose }: { st
 
   const statusLine =
     status.state === 'error'
-      ? status.failure === 401
-        ? t(M.errorKey)
-        : status.failure === 0
-          ? t(M.errorOffline)
-          : t(M.errorOther, { status: status.failure ?? 0 })
+      ? status.failure === null
+        ? t(M.errorOffline)
+        : errorText(new CloudError(status.failure))
       : status.state === 'saving'
         ? t(M.statusSaving)
         : status.state === 'waiting'
@@ -185,24 +164,7 @@ export function CloudProjectsOverlay({ store, state, controller, onClose }: { st
         </div>
         <p className="author-intro">{t(M.intro)}</p>
 
-        {key === null ? (
-          <div className="projects-create" data-testid="cloud-key-form">
-            <input
-              className="projects-input"
-              type="password"
-              autoComplete="off"
-              value={draft}
-              placeholder={t(M.keyLabel)}
-              aria-label={t(M.keyLabel)}
-              title={t(M.keyHint)}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && draft.trim() !== '' && applyKey()}
-            />
-            <button className="projects-action projects-confirm" disabled={draft.trim() === ''} onClick={applyKey}>
-              {t(M.keySave)}
-            </button>
-          </div>
-        ) : (
+        {(
           <>
             <div className="cloud-controls">
               <label className="cloud-auto" title={t(M.autoHint)}>
@@ -215,9 +177,6 @@ export function CloudProjectsOverlay({ store, state, controller, onClose }: { st
               <button className="projects-action" disabled={busy} onClick={refresh}>
                 {t(M.refresh)}
               </button>
-              <button className="projects-action" onClick={forgetKey}>
-                {t(M.keyForget)}
-              </button>
             </div>
             <p className="cloud-status" data-testid="cloud-status" data-state={status.state}>
               {statusLine}
@@ -227,7 +186,7 @@ export function CloudProjectsOverlay({ store, state, controller, onClose }: { st
 
         {error !== null && <p className="projects-error">{error}</p>}
 
-        {key !== null && (
+        {(
           <div className="projects-list" data-testid="cloud-list">
             {projects === null && <p className="projects-empty">{t(M.reading)}</p>}
             {projects !== null && projects.length === 0 && error === null && <p className="projects-empty">{t(M.empty)}</p>}
