@@ -76,6 +76,8 @@ export interface CommandUi {
   showCommandPalette(): void
   /** the projects list: every document this browser holds, with open / new / rename / delete */
   showProjects(): void
+  /** the projects kept in the cloud: the access key, automatic saving, and the list to open or delete (components/CloudProjectsOverlay.tsx) */
+  showCloudProjects(): void
   /** run the project's own tests and show the verdicts */
   runTests(): void
   /** Controller Properties: where the program runs, here or on an external PLC, and how the link reaches it */
@@ -504,6 +506,14 @@ const COMMAND_DEFS: readonly Command[] = [
     // Running is fine: the projects list is only a list, and the actions inside it stop the session anyway.
     enabled: (ctx) => !ctx.state.readOnly,
     run: ({ ui }) => ui.showProjects(),
+  },
+  {
+    id: 'file.cloudProjects',
+    label: 'Cloud Projects…',
+    group: 'File',
+    // the same rule as the local list: a view-only link owns nothing
+    enabled: (ctx) => !ctx.state.readOnly,
+    run: ({ ui }) => ui.showCloudProjects(),
   },
   {
     // Where the document is named. The name shows on the project menu's button (ProjectMenu.tsx) and in the
@@ -1348,6 +1358,7 @@ export const DESKTOP_MENU: readonly MenuSection[] = [
       // surfaces read alike; the PLC program's commands are a block of their own, not mixed in with the project's
       { command: 'file.newProject' },
       { command: 'file.projects' },
+      { command: 'file.cloudProjects' },
       { command: 'file.renameProject' },
       { command: 'file.save' },
       { separator: true },

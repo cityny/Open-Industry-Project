@@ -50,14 +50,22 @@ CREATE INDEX versions_by_project ON versions(project_id, version DESC);
 
 Created from the D1 console on 2026-12-04. To rebuild: create the database, paste the statements above.
 
-## Planned layout
+## How it works
 
-- R2 keys: `projects/<project id>/v<version>.oip` for saved versions, `blobs/<sha256>` for large model files shared between
-  versions.
-- Saving writes the archive to R2 first, then the `versions` row, then bumps `projects.current_version`. A failed write leaves
-  an unreferenced object, never a row that points at nothing.
-- Conflicts: the app's folder-sync engine (docs/projects.md, "The folder is the project") compares each file against a baseline.
-  The cloud becomes a third host for that engine. Two devices that changed the same file get the same conflict choice as a folder.
+- **Server:** `functions/api/cloud/[[path]].js`, a Pages Function. Routes under `/api/cloud/projects`: list, upload (PUT), download (GET, optional
+  `?version=`), versions, and delete. Every call needs `Authorization: Bearer <CLOUD_SAVE_KEY>`; without it the answer is 401.
+- **R2 keys:** `projects/<project id>/v<version>.oip`. A save writes the archive first, then the D1 rows that name it, so a failure leaves
+  an unreferenced object, never a row that points at nothing. An upload identical to the current version is not stored again.
+- **History:** the last 30 versions of each project are kept; older ones are deleted on each save to stay inside the free 10 GB.
+- **Client:** `src/editor/cloud/`. `cloudApi.ts` talks to the API; `cloudSync.ts` saves after each change to the project
+  (`store.onProjectPersisted`) once editing has paused for 20 seconds. The project is uploaded as a `.oip`, the same archive Export Project makes.
+- **Panel:** File menu > Cloud Projects… (`components/CloudProjectsOverlay.tsx`). It holds the access key (kept in this browser only), the automatic
+  save switch, a Save now button and the list of cloud projects, each to open or delete. Opening one is an import: it asks first, opens as a new
+  local project and links it to the cloud project, so later saves go to the same cloud entry.
+- **Not saved:** the built-in example, a shared room and a view-only link.
+- **Conflicts:** none are detected. Two devices saving the same project overwrite each other's current version, but every earlier
+  version is kept, so nothing is lost for 30 saves. Use one device at a time.
+- **Local development:** the Functions run only on Pages, so `npm run dev` has no cloud save (the panel reports it as not set up).
 
 ## Security
 
@@ -77,7 +85,6 @@ Created from the D1 console on 2026-12-04. To rebuild: create the database, past
 - [x] R2 bucket `oip-projects` created (2026-12-04)
 - [x] D1 database `oip-projects-db` created with the schema above (2026-12-04)
 - [x] Both bound to the Pages project `oip-cityny` for production, as `OIP_BUCKET` (R2) and `OIP_DB` (D1) (2026-12-04). Preview deployments have no bindings yet.
-- [ ] Pages secret `CLOUD_SAVE_KEY`, set by the owner in the dashboard (Settings > Variables and secrets)
-- [ ] Pages Functions: list, save and open a project, checked by `CLOUD_SAVE_KEY`
-- [ ] Cloud host for the folder-sync engine, and a Save to cloud / Open from cloud entry in the project menu
+- [x] Pages secret `CLOUD_SAVE_KEY` set by the owner (2026-12-04)
+- [x] Pages Function and the browser client with automatic save, and the Cloud Projects panel (2026-12-04)
 - [ ] Weekly backup job

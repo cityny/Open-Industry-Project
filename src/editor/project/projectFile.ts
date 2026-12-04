@@ -833,15 +833,23 @@ export function clearParkedSplitOff(): void {
  * you have the git/VS Code-editable folder; zip a folder by hand and it imports the same way.
  */
 export async function downloadProject(store: EditorStore, leaveOut: ExportLeaveOut = {}): Promise<void> {
-  // what Export Project's choices leave out (ExportProjectDialog); nothing by default, so a backup is whole
+  const { bytes, project } = await projectOipBytes(store, leaveOut)
+  saveBlob(new Blob([bytes as BlobPart], { type: 'application/zip' }), `${fileStem(project.name)}.oip`)
+  // in a room, say what of it this file left out
+  noticeLeftOutOfExport(store, project)
+}
+
+/**
+ * The open project as the bytes of a `.oip`, with the project they were made from: what a download and the cloud save
+ * (cloud/cloudSync.ts) both send. `leaveOut` is what Export Project's choices leave out (ExportProjectDialog); nothing
+ * by default, so a backup is whole.
+ */
+export async function projectOipBytes(store: EditorStore, leaveOut: ExportLeaveOut = {}): Promise<{ bytes: Uint8Array; project: ProjectJSON }> {
   const project = trimForExport(store.snapshotProject(), leaveOut)
   // a .oip is complete by construction: the bytes of every shipped model its parts name go in as files, fetched
   // first if this session has not needed them yet (shippedAssetCache.ts)
   await warmShippedAssets(project.packages ?? [])
-  const bytes = await projectToOipBytes(project, FOLDER_OPTIONS)
-  saveBlob(new Blob([bytes as BlobPart], { type: 'application/zip' }), `${fileStem(project.name)}.oip`)
-  // in a room, say what of it this file left out
-  noticeLeftOutOfExport(store, project)
+  return { bytes: await projectToOipBytes(project, FOLDER_OPTIONS), project }
 }
 
 /**

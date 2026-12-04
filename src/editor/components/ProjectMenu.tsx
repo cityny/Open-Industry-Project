@@ -53,6 +53,7 @@ const SAVE_ROWS: readonly string[] = ['file.save', 'file.saveProject', 'file.cop
 const PROJECT_ROWS: readonly (string | null)[] = [
   'file.newProject',
   'file.projects',
+  'file.cloudProjects',
   'file.renameProject',
   null,
   'file.importProject',

@@ -215,3 +215,27 @@
   color: #fff;
 }
 
+/* the cloud projects panel: the save switch and its status above the list */
+.cloud-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+}
+
+.cloud-auto {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: auto;
+}
+
+.cloud-status {
+  margin: 2px 0 6px;
+  color: var(--text-dim);
+}
+
+.cloud-status[data-state='error'] {
+  color: var(--danger);
+}

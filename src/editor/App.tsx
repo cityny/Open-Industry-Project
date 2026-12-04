@@ -39,6 +39,7 @@ import { SceneTree } from './components/SceneTree'
 import { PlcPanel } from './components/plc/PlcPanel'
 import type { SettingsTab } from './components/SettingsOverlay'
 import { ProjectsOverlay } from './components/ProjectsOverlay'
+import { CloudHost } from './components/CloudProjectsOverlay'
 import { FolderLinkBannerHost } from './components/FolderLinkBannerHost'
 import { beginFolderLink, restoreFolderLink, saveProjectToFolderHandle, unlinkProjectFolder } from './project/projectFolderLink'
 import { resolveFolderConflict, restoreFolderSync, syncFolderNow, syncedFolderPath } from './project/projectFolderSync'
@@ -520,7 +521,7 @@ export function App({ store, sim }: AppProps) {
   const [publishPartId, setPublishPartId] = useState<string | null>(null)
   // the projects list (File > Projects). Plain boolean: it reads the library itself and holds no
   // state of its own worth lifting - every action in it ends in a reload (documentStore).
-  const [projectsOpen, setProjectsOpen] = useState(false)
+  const [projectsOpen, setProjectsOpen] = useState(false), [cloudOpen, setCloudOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [controllerPropsOpen, setControllerPropsOpen] = useState(false)
   const [assignControllerOpen, setAssignControllerOpen] = useState(false)
@@ -607,6 +608,7 @@ export function App({ store, sim }: AppProps) {
       showControllerProperties: () => setControllerPropsOpen(true),
       showAssignController: () => setAssignControllerOpen(true),
       showProjects: () => setProjectsOpen(true),
+      showCloudProjects: () => setCloudOpen(true),
       // snapshotProject returns the store's own held document ("serialize it immediately, don't hold
       // or mutate it"), and a run outlives this call - so clone before handing it to the overlay
       runTests: () => setTestProject(structuredClone(store.snapshotProject())),
@@ -1581,6 +1583,7 @@ export function App({ store, sim }: AppProps) {
       {/* the projects list: every project this browser holds. Not a start screen - /app/ still opens onto the
           working copy, and this is what a returning user reaches for when there is a second one */}
       {projectsOpen && <ProjectsOverlay store={store} state={state} onClose={() => setProjectsOpen(false)} />}
+      <CloudHost store={store} state={state} controller={controller} open={cloudOpen} onClose={() => setCloudOpen(false)} />
       {/* the project's own pass/fail criteria, run in-tab (Simulation → Run Project Tests) */}
       {testProject && (
         <Suspense fallback={null}>
