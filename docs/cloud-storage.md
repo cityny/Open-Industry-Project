@@ -76,7 +76,8 @@ Created from the D1 console on 2026-12-04. To rebuild: create the database, past
 
 - [x] R2 bucket `oip-projects` created (2026-12-04)
 - [x] D1 database `oip-projects-db` created with the schema above (2026-12-04)
-- [ ] Bind both to the Pages project `oip-cityny`
+- [x] Both bound to the Pages project `oip-cityny` for production, as `OIP_BUCKET` (R2) and `OIP_DB` (D1) (2026-12-04). Preview deployments have no bindings yet.
+- [ ] Pages secret `CLOUD_SAVE_KEY`, set by the owner in the dashboard (Settings > Variables and secrets)
 - [ ] Pages Functions: list, save and open a project, checked by `CLOUD_SAVE_KEY`
 - [ ] Cloud host for the folder-sync engine, and a Save to cloud / Open from cloud entry in the project menu
 - [ ] Weekly backup job
