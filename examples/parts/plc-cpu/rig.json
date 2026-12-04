@@ -1,0 +1,210 @@
+{
+  "id": "oip.plc-cpu",
+  "name": "PLC CPU",
+  "category": "Panel",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "body",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.09,
+            0.14,
+            0.07
+          ]
+        },
+        "offset": [
+          0,
+          0.07,
+          0.035
+        ],
+        "color": [
+          0.4851,
+          0.5029,
+          0.5271
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "front",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.08,
+            0.12,
+            0.004
+          ]
+        },
+        "offset": [
+          0,
+          0.07,
+          0.072
+        ],
+        "color": [
+          0.0185,
+          0.0203,
+          0.0242
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "port",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.03,
+            0.016,
+            0.004
+          ]
+        },
+        "offset": [
+          0,
+          0.018,
+          0.075
+        ],
+        "color": [
+          0.0423,
+          0.0467,
+          0.0545
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "run",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.012,
+            0.008,
+            0.004
+          ]
+        },
+        "offset": [
+          -0.025,
+          0.12,
+          0.076
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.0284,
+              0.6584,
+              0.1022
+            ],
+            "offColor": [
+              0.0051,
+              0.1185,
+              0.0184
+            ]
+          }
+        ]
+      },
+      {
+        "name": "stop",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.012,
+            0.008,
+            0.004
+          ]
+        },
+        "offset": [
+          0,
+          0.12,
+          0.076
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.4342,
+              0.0144
+            ],
+            "offColor": [
+              0.18,
+              0.0782,
+              0.0026
+            ]
+          }
+        ]
+      },
+      {
+        "name": "error",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.012,
+            0.008,
+            0.004
+          ]
+        },
+        "offset": [
+          0.025,
+          0.12,
+          0.076
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.0437,
+              0.0296
+            ],
+            "offColor": [
+              0.18,
+              0.0079,
+              0.0053
+            ]
+          }
+        ]
+      },
+      {
+        "name": "plate",
+        "shape": {
+          "kind": "label",
+          "textParam": "text",
+          "size": [
+            0.06,
+            0.02
+          ]
+        },
+        "offset": [
+          0,
+          0.095,
+          0.0745
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "shell",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.09,
+            0.14,
+            0.07
+          ]
+        },
+        "offset": [
+          0,
+          0.07,
+          0.035
+        ],
+        "hidden": true
+      }
+    ],
+    "joints": [],
+    "bounds": {
+      "length": 0.09,
+      "width": 0.07,
+      "top": 0.14
+    }
+  },
+  "materials": []
+}

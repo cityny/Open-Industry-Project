@@ -1,0 +1,209 @@
+{
+  "format": 6,
+  "id": "oip.din-rail",
+  "name": "DIN Rail",
+  "params": {
+    "length": {
+      "type": "number",
+      "default": 0.5,
+      "min": 0.1,
+      "max": 2,
+      "step": 0.05,
+      "label": "Length (m)",
+      "desc": "Rail length. Cut to fit the cabinet; 0.5 m holds about six modules."
+    }
+  },
+  "behavior": "// DIN Rail - the 35 mm top-hat mounting rail that panel gear clips onto. A length param; the rail is drawn as a\n// base strip with two raised lips. Place it on a cabinet's mounting plate and put the CPU and modules on it.\n// Generic shapes drawn for this project. This is the part's source; npm run build-parts writes the rest.\n\ndefinePart({\n  params: {\n    length: { type: 'number', default: 0.5, min: 0.1, max: 2, step: 0.05, label: 'Length (m)', desc: 'Rail length. Cut to fit the cabinet; 0.5 m holds about six modules.' },\n  },\n  step() {},\n})\n",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "base",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.5,
+            0.035,
+            0.0015
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "length",
+              "scale": 1
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0.0175,
+          0.00075
+        ],
+        "color": [
+          0.2664,
+          0.2918,
+          0.3185
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "lip-top",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.5,
+            0.0015,
+            0.0075
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "length",
+              "scale": 1
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0.0335,
+          0.0052499999999999995
+        ],
+        "color": [
+          0.2664,
+          0.2918,
+          0.3185
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "lip-bottom",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.5,
+            0.0015,
+            0.0075
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "length",
+              "scale": 1
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0.0015,
+          0.0052499999999999995
+        ],
+        "color": [
+          0.2664,
+          0.2918,
+          0.3185
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "web-top",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.5,
+            0.0075,
+            0.0015
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "length",
+              "scale": 1
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0.0235,
+          0.00825
+        ],
+        "color": [
+          0.2664,
+          0.2918,
+          0.3185
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "web-bottom",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.5,
+            0.0075,
+            0.0015
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "length",
+              "scale": 1
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0.0115,
+          0.00825
+        ],
+        "color": [
+          0.2664,
+          0.2918,
+          0.3185
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "shell",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.5,
+            0.035,
+            0.009
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "length",
+              "scale": 1
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0.0175,
+          0.0045
+        ],
+        "hidden": true
+      }
+    ],
+    "joints": [],
+    "bounds": {
+      "length": 0.5,
+      "width": 0.01,
+      "top": 0.035,
+      "params": [
+        {
+          "field": "length",
+          "param": "length"
+        }
+      ]
+    }
+  },
+  "category": "Panel",
+  "materials": [],
+  "sdk": {
+    "level": 23,
+    "of": "v2:1980:1ao5f0yxi1m"
+  }
+}

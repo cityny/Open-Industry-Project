@@ -1,0 +1,365 @@
+{
+  "id": "oip.io-module",
+  "name": "I/O Module",
+  "category": "Panel",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "body",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.045,
+            0.14,
+            0.06
+          ]
+        },
+        "offset": [
+          0,
+          0.07,
+          0.03
+        ],
+        "color": [
+          0.4851,
+          0.5029,
+          0.5271
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "front",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.04,
+            0.12,
+            0.004
+          ]
+        },
+        "offset": [
+          0,
+          0.07,
+          0.062
+        ],
+        "color": [
+          0.0185,
+          0.0203,
+          0.0242
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "terminals",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.036,
+            0.018,
+            0.008
+          ]
+        },
+        "offset": [
+          0,
+          0.012,
+          0.064
+        ],
+        "color": [
+          0.0284,
+          0.0331,
+          0.0395
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "ch0",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.008,
+            0.006,
+            0.004
+          ]
+        },
+        "offset": [
+          -0.011,
+          0.115,
+          0.0545
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.0356,
+              0.7454,
+              0.1441
+            ],
+            "offColor": [
+              0.0048,
+              0.0232,
+              0.0091
+            ]
+          }
+        ]
+      },
+      {
+        "name": "ch1",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.008,
+            0.006,
+            0.004
+          ]
+        },
+        "offset": [
+          -0.011,
+          0.103,
+          0.0545
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.0356,
+              0.7454,
+              0.1441
+            ],
+            "offColor": [
+              0.0048,
+              0.0232,
+              0.0091
+            ]
+          }
+        ]
+      },
+      {
+        "name": "ch2",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.008,
+            0.006,
+            0.004
+          ]
+        },
+        "offset": [
+          -0.011,
+          0.091,
+          0.0545
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.0356,
+              0.7454,
+              0.1441
+            ],
+            "offColor": [
+              0.0048,
+              0.0232,
+              0.0091
+            ]
+          }
+        ]
+      },
+      {
+        "name": "ch3",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.008,
+            0.006,
+            0.004
+          ]
+        },
+        "offset": [
+          -0.011,
+          0.079,
+          0.0545
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.0356,
+              0.7454,
+              0.1441
+            ],
+            "offColor": [
+              0.0048,
+              0.0232,
+              0.0091
+            ]
+          }
+        ]
+      },
+      {
+        "name": "ch4",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.008,
+            0.006,
+            0.004
+          ]
+        },
+        "offset": [
+          0.011,
+          0.115,
+          0.0545
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.0356,
+              0.7454,
+              0.1441
+            ],
+            "offColor": [
+              0.0048,
+              0.0232,
+              0.0091
+            ]
+          }
+        ]
+      },
+      {
+        "name": "ch5",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.008,
+            0.006,
+            0.004
+          ]
+        },
+        "offset": [
+          0.011,
+          0.103,
+          0.0545
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.0356,
+              0.7454,
+              0.1441
+            ],
+            "offColor": [
+              0.0048,
+              0.0232,
+              0.0091
+            ]
+          }
+        ]
+      },
+      {
+        "name": "ch6",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.008,
+            0.006,
+            0.004
+          ]
+        },
+        "offset": [
+          0.011,
+          0.091,
+          0.0545
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.0356,
+              0.7454,
+              0.1441
+            ],
+            "offColor": [
+              0.0048,
+              0.0232,
+              0.0091
+            ]
+          }
+        ]
+      },
+      {
+        "name": "ch7",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.008,
+            0.006,
+            0.004
+          ]
+        },
+        "offset": [
+          0.011,
+          0.079,
+          0.0545
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.0356,
+              0.7454,
+              0.1441
+            ],
+            "offColor": [
+              0.0048,
+              0.0232,
+              0.0091
+            ]
+          }
+        ]
+      },
+      {
+        "name": "plate",
+        "shape": {
+          "kind": "label",
+          "textParam": "text",
+          "size": [
+            0.036,
+            0.016
+          ]
+        },
+        "offset": [
+          0,
+          0.04,
+          0.0645
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "shell",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.045,
+            0.14,
+            0.06
+          ]
+        },
+        "offset": [
+          0,
+          0.07,
+          0.03
+        ],
+        "hidden": true
+      }
+    ],
+    "joints": [],
+    "bounds": {
+      "length": 0.045,
+      "width": 0.06,
+      "top": 0.14
+    }
+  },
+  "materials": []
+}

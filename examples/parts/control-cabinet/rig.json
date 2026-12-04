@@ -1,0 +1,500 @@
+{
+  "id": "oip.control-cabinet",
+  "name": "Control Cabinet",
+  "category": "Panel",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "back",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.6,
+            0.8,
+            0.02
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "width",
+              "scale": 1
+            },
+            {
+              "axis": 1,
+              "param": "height",
+              "scale": 1
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0.4,
+          -0.115
+        ],
+        "offsetParams": [
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 0.5
+          },
+          {
+            "axis": 2,
+            "param": "depth",
+            "scale": -0.5,
+            "add": 0.01
+          }
+        ],
+        "color": [
+          0.4851,
+          0.5029,
+          0.5271
+        ],
+        "collision": "none",
+        "colorParam": "color"
+      },
+      {
+        "name": "left",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.02,
+            0.8,
+            0.23
+          ],
+          "sizeParams": [
+            {
+              "axis": 1,
+              "param": "height",
+              "scale": 1
+            },
+            {
+              "axis": 2,
+              "param": "depth",
+              "scale": 1,
+              "add": -0.02
+            }
+          ]
+        },
+        "offset": [
+          -0.29,
+          0.4,
+          0.01
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "width",
+            "scale": -0.5,
+            "add": 0.01
+          },
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 0.5
+          }
+        ],
+        "color": [
+          0.4851,
+          0.5029,
+          0.5271
+        ],
+        "collision": "none",
+        "colorParam": "color"
+      },
+      {
+        "name": "right",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.02,
+            0.8,
+            0.23
+          ],
+          "sizeParams": [
+            {
+              "axis": 1,
+              "param": "height",
+              "scale": 1
+            },
+            {
+              "axis": 2,
+              "param": "depth",
+              "scale": 1,
+              "add": -0.02
+            }
+          ]
+        },
+        "offset": [
+          0.29,
+          0.4,
+          0.01
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "width",
+            "scale": 0.5,
+            "add": -0.01
+          },
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 0.5
+          }
+        ],
+        "color": [
+          0.4851,
+          0.5029,
+          0.5271
+        ],
+        "collision": "none",
+        "colorParam": "color"
+      },
+      {
+        "name": "top",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.56,
+            0.02,
+            0.23
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "width",
+              "scale": 1,
+              "add": -0.04
+            },
+            {
+              "axis": 2,
+              "param": "depth",
+              "scale": 1,
+              "add": -0.02
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0.79,
+          0.01
+        ],
+        "offsetParams": [
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 1,
+            "add": -0.01
+          }
+        ],
+        "color": [
+          0.4851,
+          0.5029,
+          0.5271
+        ],
+        "collision": "none",
+        "colorParam": "color"
+      },
+      {
+        "name": "bottom",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.56,
+            0.02,
+            0.23
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "width",
+              "scale": 1,
+              "add": -0.04
+            },
+            {
+              "axis": 2,
+              "param": "depth",
+              "scale": 1,
+              "add": -0.02
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0.01,
+          0.01
+        ],
+        "color": [
+          0.4851,
+          0.5029,
+          0.5271
+        ],
+        "collision": "none",
+        "colorParam": "color"
+      },
+      {
+        "name": "plate",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.52,
+            0.72,
+            0.004
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "width",
+              "scale": 1,
+              "add": -0.08
+            },
+            {
+              "axis": 1,
+              "param": "height",
+              "scale": 1,
+              "add": -0.08
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0.4,
+          -0.103
+        ],
+        "offsetParams": [
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 0.5
+          },
+          {
+            "axis": 2,
+            "param": "depth",
+            "scale": -0.5,
+            "add": 0.022
+          }
+        ],
+        "color": [
+          0.7454,
+          0.2542,
+          0.0273
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "hinge",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -0.3,
+          0,
+          0.125
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "width",
+            "scale": -0.5
+          },
+          {
+            "axis": 2,
+            "param": "depth",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "name": "door",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.6,
+            0.8,
+            0.02
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "width",
+              "scale": 1
+            },
+            {
+              "axis": 1,
+              "param": "height",
+              "scale": 1
+            }
+          ]
+        },
+        "offset": [
+          0.3,
+          0.4,
+          -0.01
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "width",
+            "scale": 0.5
+          },
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 0.5
+          }
+        ],
+        "color": [
+          0.4851,
+          0.5029,
+          0.5271
+        ],
+        "collision": "none",
+        "parent": "hinge",
+        "colorParam": "color"
+      },
+      {
+        "name": "handle",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.03,
+            0.14,
+            0.025
+          ]
+        },
+        "offset": [
+          0.53,
+          0.4,
+          0.0225
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "width",
+            "scale": 1,
+            "add": -0.07
+          },
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 0.5
+          }
+        ],
+        "color": [
+          0.2664,
+          0.2918,
+          0.3185
+        ],
+        "collision": "none",
+        "parent": "hinge"
+      },
+      {
+        "name": "plate-label",
+        "parent": "hinge",
+        "shape": {
+          "kind": "label",
+          "textParam": "text",
+          "size": [
+            0.2,
+            0.05
+          ]
+        },
+        "offset": [
+          0.3,
+          0.68,
+          0.001
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "width",
+            "scale": 0.5
+          },
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 1,
+            "add": -0.12
+          }
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "shell",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.6,
+            0.8,
+            0.25
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "width",
+              "scale": 1
+            },
+            {
+              "axis": 1,
+              "param": "height",
+              "scale": 1
+            },
+            {
+              "axis": 2,
+              "param": "depth",
+              "scale": 1
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0.4,
+          0
+        ],
+        "offsetParams": [
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 0.5
+          }
+        ],
+        "hidden": true
+      }
+    ],
+    "joints": [
+      {
+        "name": "hinge",
+        "link": "hinge",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": -3,
+        "max": 0
+      }
+    ],
+    "bounds": {
+      "length": 0.6,
+      "width": 0.25,
+      "top": 0.8,
+      "params": [
+        {
+          "field": "length",
+          "param": "width"
+        },
+        {
+          "field": "width",
+          "param": "depth"
+        },
+        {
+          "field": "top",
+          "param": "height"
+        }
+      ]
+    }
+  },
+  "materials": []
+}

@@ -1,0 +1,575 @@
+{
+  "format": 6,
+  "id": "oip.control-cabinet",
+  "name": "Control Cabinet",
+  "params": {
+    "width": {
+      "type": "number",
+      "default": 0.6,
+      "min": 0.3,
+      "max": 1.6,
+      "step": 0.05,
+      "label": "Width (m)",
+      "desc": "Outside width of the cabinet."
+    },
+    "height": {
+      "type": "number",
+      "default": 0.8,
+      "min": 0.3,
+      "max": 2.2,
+      "step": 0.05,
+      "label": "Height (m)",
+      "desc": "Outside height. A floor cabinet is about 2 m; a wall box 0.6 to 0.8 m."
+    },
+    "depth": {
+      "type": "number",
+      "default": 0.25,
+      "min": 0.15,
+      "max": 0.8,
+      "step": 0.01,
+      "label": "Depth (m)",
+      "desc": "Outside depth, front to back."
+    },
+    "open": {
+      "type": "boolean",
+      "default": false,
+      "label": "Door open",
+      "group": "Start state",
+      "desc": "The door starts swung open. Use opens and closes it by hand."
+    },
+    "openAngle": {
+      "type": "number",
+      "default": 100,
+      "min": 30,
+      "max": 170,
+      "step": 5,
+      "label": "Open angle (°)",
+      "desc": "How far the door swings when open."
+    },
+    "text": {
+      "type": "string",
+      "default": "CONTROL",
+      "label": "Door label",
+      "group": "Face",
+      "desc": "The name plate on the door. Keep it short."
+    },
+    "color": {
+      "type": "color",
+      "default": "#b9bcc0",
+      "label": "Colour",
+      "group": "Face",
+      "desc": "The paint of the cabinet and its door."
+    },
+    "tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Door open tag",
+      "group": "Comms",
+      "desc": "True while the door is open, as a door switch would report. Wire it to an alarm to practise interlocks."
+    }
+  },
+  "behavior": "// Control Cabinet - a wall or floor enclosure for panel gear, with a hinged front door. Width, height and depth are\n// params; the door swings about its left edge, either by hand (Use) or from the Door open param, and a tag can\n// publish whether it is open, the way a door switch does. Inside sit the back wall and an orange mounting plate,\n// where the DIN rail, the CPU and the I/O modules are placed.\n//\n// Generic shapes drawn for this project (a sheet-metal box and a hinged leaf); it copies no maker's enclosure.\n// This is the part's source. npm run build-parts writes behavior.ts and rig.json beside it.\n\nlet angle = 0 // the door's drawn angle, radians, 0 shut\nlet openState = false // where the door is heading\n\ndefinePart({\n  interactive: true, // Use swings the door\n  joints: ['hinge'],\n  params: {\n    width: { type: 'number', default: 0.6, min: 0.3, max: 1.6, step: 0.05, label: 'Width (m)', desc: 'Outside width of the cabinet.' },\n    height: { type: 'number', default: 0.8, min: 0.3, max: 2.2, step: 0.05, label: 'Height (m)', desc: 'Outside height. A floor cabinet is about 2 m; a wall box 0.6 to 0.8 m.' },\n    depth: { type: 'number', default: 0.25, min: 0.15, max: 0.8, step: 0.01, label: 'Depth (m)', desc: 'Outside depth, front to back.' },\n    open: { type: 'boolean', default: false, label: 'Door open', group: 'Start state', desc: 'The door starts swung open. Use opens and closes it by hand.' },\n    openAngle: { type: 'number', default: 100, min: 30, max: 170, step: 5, label: 'Open angle (°)', desc: 'How far the door swings when open.' },\n    text: { type: 'string', default: 'CONTROL', label: 'Door label', group: 'Face', desc: 'The name plate on the door. Keep it short.' },\n    color: { type: 'color', default: '#b9bcc0', label: 'Colour', group: 'Face', desc: 'The paint of the cabinet and its door.' },\n    tag: { type: 'tag', dir: 'out', stType: 'BOOL', default: '', label: 'Door open tag', group: 'Comms', desc: 'True while the door is open, as a door switch would report. Wire it to an alarm to practise interlocks.' },\n  },\n  init(ctx) {\n    openState = !!ctx.params.open\n    angle = openState ? -(ctx.params.openAngle * Math.PI) / 180 : 0\n  },\n  step(ctx) {\n    if (ctx.used()) openState = !openState\n    const target = openState ? -(ctx.params.openAngle * Math.PI) / 180 : 0\n    const stepRad = (Math.PI * ctx.dt) // about 180 deg per second\n    angle = Math.abs(target - angle) <= stepRad ? target : angle + Math.sign(target - angle) * stepRad\n    ctx.joints.hinge = angle\n    if (ctx.params.tag) ctx.writeTag(ctx.params.tag, openState)\n  },\n})\n",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "back",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.6,
+            0.8,
+            0.02
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "width",
+              "scale": 1
+            },
+            {
+              "axis": 1,
+              "param": "height",
+              "scale": 1
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0.4,
+          -0.115
+        ],
+        "offsetParams": [
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 0.5
+          },
+          {
+            "axis": 2,
+            "param": "depth",
+            "scale": -0.5,
+            "add": 0.01
+          }
+        ],
+        "color": [
+          0.4851,
+          0.5029,
+          0.5271
+        ],
+        "collision": "none",
+        "colorParam": "color"
+      },
+      {
+        "name": "left",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.02,
+            0.8,
+            0.23
+          ],
+          "sizeParams": [
+            {
+              "axis": 1,
+              "param": "height",
+              "scale": 1
+            },
+            {
+              "axis": 2,
+              "param": "depth",
+              "scale": 1,
+              "add": -0.02
+            }
+          ]
+        },
+        "offset": [
+          -0.29,
+          0.4,
+          0.01
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "width",
+            "scale": -0.5,
+            "add": 0.01
+          },
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 0.5
+          }
+        ],
+        "color": [
+          0.4851,
+          0.5029,
+          0.5271
+        ],
+        "collision": "none",
+        "colorParam": "color"
+      },
+      {
+        "name": "right",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.02,
+            0.8,
+            0.23
+          ],
+          "sizeParams": [
+            {
+              "axis": 1,
+              "param": "height",
+              "scale": 1
+            },
+            {
+              "axis": 2,
+              "param": "depth",
+              "scale": 1,
+              "add": -0.02
+            }
+          ]
+        },
+        "offset": [
+          0.29,
+          0.4,
+          0.01
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "width",
+            "scale": 0.5,
+            "add": -0.01
+          },
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 0.5
+          }
+        ],
+        "color": [
+          0.4851,
+          0.5029,
+          0.5271
+        ],
+        "collision": "none",
+        "colorParam": "color"
+      },
+      {
+        "name": "top",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.56,
+            0.02,
+            0.23
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "width",
+              "scale": 1,
+              "add": -0.04
+            },
+            {
+              "axis": 2,
+              "param": "depth",
+              "scale": 1,
+              "add": -0.02
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0.79,
+          0.01
+        ],
+        "offsetParams": [
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 1,
+            "add": -0.01
+          }
+        ],
+        "color": [
+          0.4851,
+          0.5029,
+          0.5271
+        ],
+        "collision": "none",
+        "colorParam": "color"
+      },
+      {
+        "name": "bottom",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.56,
+            0.02,
+            0.23
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "width",
+              "scale": 1,
+              "add": -0.04
+            },
+            {
+              "axis": 2,
+              "param": "depth",
+              "scale": 1,
+              "add": -0.02
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0.01,
+          0.01
+        ],
+        "color": [
+          0.4851,
+          0.5029,
+          0.5271
+        ],
+        "collision": "none",
+        "colorParam": "color"
+      },
+      {
+        "name": "plate",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.52,
+            0.72,
+            0.004
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "width",
+              "scale": 1,
+              "add": -0.08
+            },
+            {
+              "axis": 1,
+              "param": "height",
+              "scale": 1,
+              "add": -0.08
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0.4,
+          -0.103
+        ],
+        "offsetParams": [
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 0.5
+          },
+          {
+            "axis": 2,
+            "param": "depth",
+            "scale": -0.5,
+            "add": 0.022
+          }
+        ],
+        "color": [
+          0.7454,
+          0.2542,
+          0.0273
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "hinge",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          -0.3,
+          0,
+          0.125
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "width",
+            "scale": -0.5
+          },
+          {
+            "axis": 2,
+            "param": "depth",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "name": "door",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.6,
+            0.8,
+            0.02
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "width",
+              "scale": 1
+            },
+            {
+              "axis": 1,
+              "param": "height",
+              "scale": 1
+            }
+          ]
+        },
+        "offset": [
+          0.3,
+          0.4,
+          -0.01
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "width",
+            "scale": 0.5
+          },
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 0.5
+          }
+        ],
+        "color": [
+          0.4851,
+          0.5029,
+          0.5271
+        ],
+        "collision": "none",
+        "parent": "hinge",
+        "colorParam": "color"
+      },
+      {
+        "name": "handle",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.03,
+            0.14,
+            0.025
+          ]
+        },
+        "offset": [
+          0.53,
+          0.4,
+          0.0225
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "width",
+            "scale": 1,
+            "add": -0.07
+          },
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 0.5
+          }
+        ],
+        "color": [
+          0.2664,
+          0.2918,
+          0.3185
+        ],
+        "collision": "none",
+        "parent": "hinge"
+      },
+      {
+        "name": "plate-label",
+        "parent": "hinge",
+        "shape": {
+          "kind": "label",
+          "textParam": "text",
+          "size": [
+            0.2,
+            0.05
+          ]
+        },
+        "offset": [
+          0.3,
+          0.68,
+          0.001
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "width",
+            "scale": 0.5
+          },
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 1,
+            "add": -0.12
+          }
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "shell",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.6,
+            0.8,
+            0.25
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "width",
+              "scale": 1
+            },
+            {
+              "axis": 1,
+              "param": "height",
+              "scale": 1
+            },
+            {
+              "axis": 2,
+              "param": "depth",
+              "scale": 1
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0.4,
+          0
+        ],
+        "offsetParams": [
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 0.5
+          }
+        ],
+        "hidden": true
+      }
+    ],
+    "joints": [
+      {
+        "name": "hinge",
+        "link": "hinge",
+        "type": "revolute",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": -3,
+        "max": 0
+      }
+    ],
+    "bounds": {
+      "length": 0.6,
+      "width": 0.25,
+      "top": 0.8,
+      "params": [
+        {
+          "field": "length",
+          "param": "width"
+        },
+        {
+          "field": "width",
+          "param": "depth"
+        },
+        {
+          "field": "top",
+          "param": "height"
+        }
+      ]
+    }
+  },
+  "category": "Panel",
+  "interactive": true,
+  "materials": [],
+  "sdk": {
+    "level": 23,
+    "of": "v2:6398:1v7tvj1goyj"
+  }
+}

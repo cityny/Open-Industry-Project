@@ -1,0 +1,168 @@
+{
+  "format": 6,
+  "id": "oip.hmi-panel",
+  "name": "HMI Panel",
+  "params": {
+    "title": {
+      "type": "string",
+      "default": "LINE 1",
+      "label": "Title",
+      "group": "Screen",
+      "desc": "The heading across the top of the screen."
+    },
+    "caption": {
+      "type": "string",
+      "default": "Count",
+      "label": "Value name",
+      "group": "Screen",
+      "desc": "The name shown before the live value."
+    },
+    "unit": {
+      "type": "string",
+      "default": "",
+      "label": "Unit",
+      "group": "Screen",
+      "desc": "Shown after the value, such as pcs or %."
+    },
+    "valueTag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "DINT",
+      "default": "",
+      "label": "Value tag",
+      "group": "Comms",
+      "desc": "The tag whose number the screen shows."
+    },
+    "powerTag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Power tag (optional)",
+      "group": "Comms",
+      "desc": "When set, the screen is dark while this tag is FALSE."
+    }
+  },
+  "behavior": "// HMI Panel - an operator touch-panel: a bezel and a screen showing a title and one live value. The value is read\n// from a tag, so the screen follows the program. It is the 3D stand-in for an operator screen; a full screen editor\n// (pages, buttons, bars) is a later step. Generic shapes drawn for this project. This is the part's source.\n\ndefinePart({\n  lamps: ['screen'],\n  params: {\n    title: { type: 'string', default: 'LINE 1', label: 'Title', group: 'Screen', desc: 'The heading across the top of the screen.' },\n    caption: { type: 'string', default: 'Count', label: 'Value name', group: 'Screen', desc: 'The name shown before the live value.' },\n    unit: { type: 'string', default: '', label: 'Unit', group: 'Screen', desc: 'Shown after the value, such as pcs or %.' },\n    valueTag: { type: 'tag', dir: 'in', stType: 'DINT', default: '', label: 'Value tag', group: 'Comms', desc: 'The tag whose number the screen shows.' },\n    powerTag: { type: 'tag', dir: 'in', stType: 'BOOL', default: '', label: 'Power tag (optional)', group: 'Comms', desc: 'When set, the screen is dark while this tag is FALSE.' },\n  },\n  step(ctx) {\n    const on = ctx.params.powerTag && ctx.tagDriven(ctx.params.powerTag) ? ctx.readTag(ctx.params.powerTag) : true\n    ctx.lamps.screen = on\n    if (on) {\n      const v = ctx.params.valueTag ? Math.round(ctx.readNumber(ctx.params.valueTag)) : 0\n      ctx.display('reading', ctx.params.caption + ': ' + v + (ctx.params.unit ? ' ' + ctx.params.unit : ''))\n    }\n  },\n})\n",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "bezel",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.26,
+            0.19,
+            0.03
+          ]
+        },
+        "offset": [
+          0,
+          0.095,
+          0.015
+        ],
+        "color": [
+          0.0185,
+          0.0203,
+          0.0242
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "screen",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.23,
+            0.15,
+            0.002
+          ]
+        },
+        "offset": [
+          0,
+          0.095,
+          0.031
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.0123,
+              0.0782,
+              0.1946
+            ],
+            "offColor": [
+              0.003,
+              0.004,
+              0.006
+            ]
+          }
+        ]
+      },
+      {
+        "name": "heading",
+        "shape": {
+          "kind": "label",
+          "textParam": "title",
+          "size": [
+            0.2,
+            0.03
+          ]
+        },
+        "offset": [
+          0,
+          0.15,
+          0.0325
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "reading",
+        "shape": {
+          "kind": "label",
+          "textFrom": "reading",
+          "size": [
+            0.2,
+            0.05
+          ]
+        },
+        "offset": [
+          0,
+          0.09,
+          0.0325
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "shell",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.26,
+            0.19,
+            0.03
+          ]
+        },
+        "offset": [
+          0,
+          0.095,
+          0.015
+        ],
+        "hidden": true
+      }
+    ],
+    "joints": [],
+    "bounds": {
+      "length": 0.26,
+      "width": 0.03,
+      "top": 0.19
+    }
+  },
+  "category": "Panel",
+  "materials": [],
+  "sdk": {
+    "level": 23,
+    "of": "v2:2396:1z1u4r2m4sc"
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "format": 6,
+  "id": "oip.pilot-light",
+  "name": "Pilot Light",
+  "params": {
+    "color": {
+      "type": "color",
+      "default": "#2fd45a",
+      "label": "Lens colour",
+      "group": "Face",
+      "desc": "The lens: green for run, red for fault, amber for warning."
+    },
+    "on": {
+      "type": "boolean",
+      "default": false,
+      "label": "Lit",
+      "group": "Start state",
+      "desc": "Lit when no program drives the tag below."
+    },
+    "flash": {
+      "type": "boolean",
+      "default": false,
+      "label": "Flash",
+      "desc": "Blink about once a second while lit."
+    },
+    "tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Lamp tag",
+      "group": "Comms",
+      "desc": "The program sets this TRUE to light the lamp."
+    }
+  },
+  "behavior": "// Pilot Light - a panel indicator lamp (a 22 mm round lens in a short housing). A PLC bool lights it; with Flash on\n// it blinks at about 1 Hz, driven by sim time, so a paused sim holds its state. Colour is a param. Use runs a\n// lamp test by hand. Generic shapes drawn for this project. This is the part's source.\n\nconst test = { left: 0 }\n\ndefinePart({\n  interactive: true,\n  lamps: ['lens'],\n  params: {\n    color: { type: 'color', default: '#2fd45a', label: 'Lens colour', group: 'Face', desc: 'The lens: green for run, red for fault, amber for warning.' },\n    on: { type: 'boolean', default: false, label: 'Lit', group: 'Start state', desc: 'Lit when no program drives the tag below.' },\n    flash: { type: 'boolean', default: false, label: 'Flash', desc: 'Blink about once a second while lit.' },\n    tag: { type: 'tag', dir: 'in', stType: 'BOOL', default: '', label: 'Lamp tag', group: 'Comms', desc: 'The program sets this TRUE to light the lamp.' },\n  },\n  step(ctx) {\n    if (ctx.used()) test.left = 0.5\n    test.left = Math.max(0, test.left - ctx.dt)\n    const lit = ctx.params.tag && ctx.tagDriven(ctx.params.tag) ? ctx.readTag(ctx.params.tag) : !!ctx.params.on\n    const blink = !ctx.params.flash || Math.floor(ctx.simTime * 2) % 2 === 0\n    ctx.lamps.lens = test.left > 0 || (lit && blink)\n  },\n})\n",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "ring",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.0165,
+          "height": 0.012
+        },
+        "offset": [
+          0,
+          0.036,
+          0
+        ],
+        "color": [
+          0.2664,
+          0.2918,
+          0.3185
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "body",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.013,
+          "height": 0.03
+        },
+        "offset": [
+          0,
+          0.015,
+          0
+        ],
+        "color": [
+          0.0185,
+          0.0203,
+          0.0242
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "lens",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.0125,
+          "height": 0.01
+        },
+        "offset": [
+          0,
+          0.045,
+          0
+        ],
+        "collision": "none",
+        "colorParam": "color",
+        "lamps": [
+          {
+            "emissive": [
+              0.0284,
+              0.6584,
+              0.1022
+            ],
+            "opacity": 0.92
+          }
+        ]
+      },
+      {
+        "name": "shell",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.033,
+            0.05,
+            0.033
+          ]
+        },
+        "offset": [
+          0,
+          0.025,
+          0
+        ],
+        "hidden": true
+      }
+    ],
+    "joints": [],
+    "bounds": {
+      "length": 0.033,
+      "width": 0.033,
+      "top": 0.05
+    }
+  },
+  "category": "Panel",
+  "interactive": true,
+  "materials": [],
+  "sdk": {
+    "level": 23,
+    "of": "v2:2116:23w3524qgt2"
+  }
+}

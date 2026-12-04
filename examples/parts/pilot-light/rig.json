@@ -1,0 +1,97 @@
+{
+  "id": "oip.pilot-light",
+  "name": "Pilot Light",
+  "category": "Panel",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "ring",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.0165,
+          "height": 0.012
+        },
+        "offset": [
+          0,
+          0.036,
+          0
+        ],
+        "color": [
+          0.2664,
+          0.2918,
+          0.3185
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "body",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.013,
+          "height": 0.03
+        },
+        "offset": [
+          0,
+          0.015,
+          0
+        ],
+        "color": [
+          0.0185,
+          0.0203,
+          0.0242
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "lens",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.0125,
+          "height": 0.01
+        },
+        "offset": [
+          0,
+          0.045,
+          0
+        ],
+        "collision": "none",
+        "colorParam": "color",
+        "lamps": [
+          {
+            "emissive": [
+              0.0284,
+              0.6584,
+              0.1022
+            ],
+            "opacity": 0.92
+          }
+        ]
+      },
+      {
+        "name": "shell",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.033,
+            0.05,
+            0.033
+          ]
+        },
+        "offset": [
+          0,
+          0.025,
+          0
+        ],
+        "hidden": true
+      }
+    ],
+    "joints": [],
+    "bounds": {
+      "length": 0.033,
+      "width": 0.033,
+      "top": 0.05
+    }
+  },
+  "materials": []
+}

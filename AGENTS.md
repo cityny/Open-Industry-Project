@@ -74,8 +74,11 @@ Background for all of this: [docs/e2e-and-budgets.md](docs/e2e-and-budgets.md).
 
 ## Vendor boundary (copyright and EULA)
 
-Project policy: minimize any chance of infringing copyright or breaking a vendor's licence. When
-a choice is unclear, take the conservative one. Concretely:
+Project policy: this fork is an educational simulator, so it may name commercial PLC and panel families to say what a
+profile or a part imitates in behaviour (for example "S7-style addressing" or "compact CPU"), and it may follow
+the public conventions of the field. It still copies nothing protected: no vendor code, firmware, file format, logo, icon,
+screenshot or UI artwork, and no vendor software in development or testing. When a choice is unclear, take the
+conservative one. Concretely:
 
 - **Build from public standards and generic ideas only**: IEC 61131-3, the PLCopen motion blocks and PLCopen XML 2.01,
   described in our own words (never the standards' text, tables or figures). Project trees, Find, cross-reference and
@@ -100,8 +103,9 @@ a choice is unclear, take the conservative one. Concretely:
 - **No vendor's interface either**: a PLC or a compiler that is to run in the app conforms to the app's own interface
   ([docs/controller-module.md](docs/controller-module.md)). What adapts one to it lives outside this repository: no
   adapter, symbol format, runtime contract, build output or name of one goes in the tree. Gated by `vendorNeutral.test.ts`.
-- **Claims**: "a subset of IEC 61131-3 ... not certified"; never "compliant", "certified" or a logo. Vendor names only
-  to identify a product (THIRD_PARTY_NOTICES.md lists the marks), never as our specification ("as CODESYS does").
+- **Claims**: "a subset of IEC 61131-3 ... not certified"; never "compliant", "certified", "official" or a logo. A vendor name
+  may label a profile or part as "-style" or "inspired by" to say what it imitates, and says so in the part's description
+  (THIRD_PARTY_NOTICES.md lists the marks). It is never our specification ("as CODESYS does"), and a part's drawing is our own.
 
 ## Architecture: layered, with enforced import boundaries
 

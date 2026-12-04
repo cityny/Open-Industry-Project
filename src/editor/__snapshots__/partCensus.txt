@@ -118,6 +118,24 @@ lamps [led] animates=false
   drawn[3] {doubleSided:true,material:pot}
   drawn[4] {doubleSided:true,material:steel}
 
+## oip.control-cabinet (rig)
+class {}
+footprint {hx:0.3000,hz:0.1250,y0:0,y1:0.8000}
+plugs []
+params reserved=[] tags=[tag:out:BOOL]
+lamps [] animates=false
+  link back {shape:box}
+  link left {shape:box}
+  link right {shape:box}
+  link top {shape:box}
+  link bottom {shape:box}
+  link plate {shape:box}
+  link hinge {shape:frame}
+  link door {shape:box}
+  link handle {shape:box}
+  link plate-label {shape:label}
+  link shell {body:true,hidden:true,shape:box}
+
 ## oip.curved-conveyor (function)
 class {conveyor:true,curved:true,tailOrigin:false}
 footprint {hx:2.4340,hz:2.4340,y0:-0.4000,y1:0.0500}
@@ -165,6 +183,19 @@ lamps [led] animates=false
   drawn[2] {doubleSided:true,material:black}
   drawn[3] {doubleSided:true,material:pot}
   drawn[4] {doubleSided:true,material:steel}
+
+## oip.din-rail (rig)
+class {}
+footprint {hx:0.2500,hz:0.0050,y0:0,y1:0.0350}
+plugs []
+params reserved=[] tags=[]
+lamps [] animates=false
+  link base {shape:box}
+  link lip-top {shape:box}
+  link lip-bottom {shape:box}
+  link web-top {shape:box}
+  link web-bottom {shape:box}
+  link shell {body:true,hidden:true,shape:box}
 
 ## oip.diverter (rig)
 class {guardPusher:true}
@@ -367,6 +398,38 @@ lamps [] animates=false
   link post {shape:box}
   link wall {body:true,hidden:true,shape:box}
 
+## oip.hmi-panel (rig)
+class {}
+footprint {hx:0.1300,hz:0.0150,y0:0,y1:0.1900}
+plugs []
+params reserved=[] tags=[valueTag:in:DINT,powerTag:in:BOOL]
+lamps [screen] animates=false
+  link bezel {shape:box}
+  link screen {lamps:[screen],shape:box}
+  link heading {shape:label}
+  link reading {shape:label}
+  link shell {body:true,hidden:true,shape:box}
+
+## oip.io-module (rig)
+class {}
+footprint {hx:0.0225,hz:0.0300,y0:0,y1:0.1400}
+plugs []
+params reserved=[] tags=[tag:in:DINT]
+lamps [ch0,ch1,ch2,ch3,ch4,ch5,ch6,ch7] animates=false
+  link body {shape:box}
+  link front {shape:box}
+  link terminals {shape:box}
+  link ch0 {lamps:[ch0],shape:box}
+  link ch1 {lamps:[ch1],shape:box}
+  link ch2 {lamps:[ch2],shape:box}
+  link ch3 {lamps:[ch3],shape:box}
+  link ch4 {lamps:[ch4],shape:box}
+  link ch5 {lamps:[ch5],shape:box}
+  link ch6 {lamps:[ch6],shape:box}
+  link ch7 {lamps:[ch7],shape:box}
+  link plate {shape:label}
+  link shell {body:true,hidden:true,shape:box}
+
 ## oip.laser-sensor (rig)
 class {}
 footprint {hx:0.0578,hz:0.0737,y0:0,y1:0.1600}
@@ -448,6 +511,17 @@ lamps [] animates=false
   link marker {outline:true,shape:box}
   link dropCone {shape:cone}
 
+## oip.pilot-light (rig)
+class {}
+footprint {hx:0.0165,hz:0.0165,y0:0,y1:0.0500}
+plugs []
+params reserved=[] tags=[tag:in:BOOL]
+lamps [lens] animates=false
+  link ring {shape:cylinder}
+  link body {shape:cylinder}
+  link lens {lamps:[lens],shape:cylinder}
+  link shell {body:true,hidden:true,shape:box}
+
 ## oip.platform (rig)
 class {platformDeck:{deckTop:0,hl:2.0000,hw:2.0000}}
 footprint {hx:2.0000,hz:2.0000,y0:0,y1:1.0700}
@@ -493,6 +567,21 @@ lamps [] animates=false
   link wallZP {body:true,hidden:true,onEdge:posZ,shape:box,toggledBy:showRailings}
   drawn[0] {material:platformSteel}
   drawn[1] {material:platformHardware}
+
+## oip.plc-cpu (rig)
+class {}
+footprint {hx:0.0450,hz:0.0350,y0:0,y1:0.1400}
+plugs []
+params reserved=[] tags=[runTag:in:BOOL,faultTag:in:BOOL]
+lamps [error,run,stop] animates=false
+  link body {shape:box}
+  link front {shape:box}
+  link port {shape:box}
+  link run {lamps:[run],shape:box}
+  link stop {lamps:[stop],shape:box}
+  link error {lamps:[error],shape:box}
+  link plate {shape:label}
+  link shell {body:true,hidden:true,shape:box}
 
 ## oip.push-button (rig)
 class {}
