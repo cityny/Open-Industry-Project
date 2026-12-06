@@ -1003,3 +1003,12 @@
   font-style: italic;
 }
 
+
+/* the Simple view / All settings switch sits in the filter row and must not squeeze the filter */
+.inspector-foldall.inspector-viewmode {
+  width: auto;
+  flex: none;
+  padding: 0 8px;
+  white-space: nowrap;
+  font-size: 11px;
+}

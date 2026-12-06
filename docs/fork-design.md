@@ -61,6 +61,25 @@ Keep this list current. A merge from upstream should be checked against it.
   Watch panel at once. **K** turns that on or off (`autoWireParams` in `pilotBuild.ts`). Joining signals to a program stays in the PLC panel.
 - Not done yet: a visual wiring tool from the walk.
 
+## Understanding the line (first automation)
+
+- **How a part and a program connect:** a tag field of the part (Inspector, Comms) holds the same name as a variable the program
+  declares. That name match is the whole link. Industry practice is the same idea: a symbolic tag name (`Start`, `PB_Start`, `M1_Run`)
+  stands for an address (`%I0.0` for an input, `%Q0.0` for an output); here the name is what matters and Assign I/O adds addresses.
+- **First automation** (PLC panel > First automation): five one-click lines (start/stop a conveyor, conveyor that stops when backed
+  up, count boxes, traffic light, blinking lamp). It places a PLC CPU part and the parts, names their tags, and adds the matching
+  program as ladder or text (`program/assistant.ts`).
+- **My line** (PLC panel): which parts are connected, which name a tag the program does not declare, which are not connected, and which
+  program inputs and outputs no part uses. Each tag field has a pick-a-name list of the program tags that fit it (`program/lineStatus.ts`).
+- **Cables:** every connected part gets a cable to the first PLC CPU part in the scene, drawn in the overlay pass and following the
+  connection (`program/cables.ts`, `render/viewport/cableOverlay.ts`, `controller/cableSync.ts`). Blue: the part sends a signal to the
+  program; amber: the program drives the part. Turn them off in My line. The program is not an object in the scene, so the CPU part is
+  the controller's end of every cable.
+- **Simple view:** the Inspector starts with only the signals, start state and face sections open (button in the filter row; a
+  preference, default on). All settings brings back the usual folds.
+- Not done: connecting by IP address. The simulator already talks to a real or simulated PLC over Modbus, S7 and others
+  (PLC panel > connections); tying a part to a device by IP, with the cable following it, is the next step.
+
 ## Starter programs
 
 The PLC panel's action bar has a **Templates** button: five small complete programs (start/stop, conveyor that stops when backed up,

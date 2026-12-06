@@ -20,6 +20,7 @@ import {
   readPilotKeys,
   readPilotWire,
   readShowCables,
+  readUiBasic,
   readFlowArrows,
   readGridSnap,
   readLiveSnap,
@@ -381,6 +382,8 @@ export interface EditorState {
   pilotAutoWire: boolean
   /** cables drawn from connected parts to the PLC CPU part */
   showCables: boolean
+  /** the simple view of the Inspector (docs/fork-design.md) */
+  uiBasic: boolean
   pilotHotbar: (string | null)[]
   /**
    * Dock-door leaves the walking character has used this walk session: building id → the leaf keys that
@@ -579,6 +582,7 @@ export function initialEditorState(scene: SceneJSON | undefined, stProgram: stri
     pilotKeys: readPilotKeys(),
     pilotAutoWire: readPilotWire(),
     showCables: readShowCables(),
+    uiBasic: readUiBasic(),
     pilotHotbar: readPilotHotbar(),
     walkDoors: null,
     walkFlex: null,

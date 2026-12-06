@@ -53,6 +53,18 @@ export function readShowCables(): boolean {
   }
 }
 
+export const UIBASIC_KEY = 'oip-web/ui-basic'
+
+/** the simple view: sections of a part's settings that a first automation does not need start folded. Default ON. */
+export function readUiBasic(): boolean {
+  if (typeof localStorage === 'undefined') return true
+  try {
+    return localStorage.getItem(UIBASIC_KEY) !== 'false'
+  } catch {
+    return true
+  }
+}
+
 export const HOTBAR_SLOTS = 9
 
 /** the translucent key help in pilot mode: default ON */

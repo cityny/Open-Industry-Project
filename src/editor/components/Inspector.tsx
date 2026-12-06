@@ -58,6 +58,10 @@ const M = defineMessages('inspector', {
   visible: 'Visible',
   filter: 'Filter properties',
   expandAll: 'Expand all sections',
+  viewSimple: 'Simple view',
+  viewFull: 'All settings',
+  viewSimpleTitle: 'Show only the settings a first automation needs. Click to switch to all settings',
+  viewFullTitle: 'All settings are open as usual. Click for the simple view',
   collapseAll: 'Collapse all sections',
 })
 
@@ -73,9 +77,13 @@ interface InspectorProps {
 }
 
 /** a section's fold before anyone touches it: top-level sections open, nested ones ('Legs/Tail End') folded */
-function startsCollapsed(path: string): boolean {
+function startsCollapsed(path: string, basic = false): boolean {
+  // the simple view keeps open only what a first automation touches: the signals, the start state, the face and a screen's content
+  if (basic) return !BASIC_OPEN.has(path)
   return path.includes('/')
 }
+
+const BASIC_OPEN: ReadonlySet<string> = new Set(['Comms', 'Start state', 'Face', 'Screen', 'Readouts', 'Lamps'])
 
 /** every group section path the specs make, parents included ('Legs', 'Legs/Tail End') */
 function sectionPaths(specs: readonly ParamSpec[]): string[] {
@@ -290,7 +298,7 @@ function InspectorBody({ store, state, controller, packageThumbnails }: Inspecto
     let built: SceneTagIndex | null = null
     return () => (built ??= buildSceneTagIndex(allParts, stProgram))
   }, [allParts, packageRev, stProgram])
-  const toggle = (path: string) => setCollapsed((c) => ({ ...c, [path]: !(c[path] ?? startsCollapsed(path)) }))
+  const toggle = (path: string) => setCollapsed((c) => ({ ...c, [path]: !(c[path] ?? startsCollapsed(path, state.uiBasic)) }))
   // A request to show one param (store.paramFocus, raised by a rig node's "Change Width"): open every fold on the
   // way to it, drop a filter that might hide it, then focus its row once it has rendered.
   const paramFocus = state.paramFocus
@@ -427,7 +435,7 @@ function InspectorBody({ store, state, controller, packageThumbnails }: Inspecto
   // a live filter expands every group so matches aren't hidden behind a fold. Otherwise a nested section starts
   // folded until it is opened (startsCollapsed): the detail under a section (a belt's per-end leg settings, its
   // drive feedback) stays one click away instead of lengthening every conveyor's panel.
-  const effCollapsed: Record<string, boolean> = f ? {} : { ...Object.fromEntries(sectionPaths(editableSpecs).map((p) => [p, startsCollapsed(p)])), ...collapsed }
+  const effCollapsed: Record<string, boolean> = f ? {} : { ...Object.fromEntries(sectionPaths(editableSpecs).map((p) => [p, startsCollapsed(p, state.uiBasic)])), ...collapsed }
 
   // every collapsible section path (Expand/Collapse All targets), incl. the Transform fold
   const allSectionPaths = (): string[] => ['Transform', ...sectionPaths(editableSpecs)]
@@ -568,6 +576,9 @@ function InspectorBody({ store, state, controller, packageThumbnails }: Inspecto
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
           />
+          <button type="button" className="inspector-foldall inspector-viewmode" data-testid="inspector-viewmode" title={t(state.uiBasic ? M.viewSimpleTitle : M.viewFullTitle)} onClick={() => { setCollapsed({}); store.setUiBasic(!state.uiBasic) }}>
+            {t(state.uiBasic ? M.viewSimple : M.viewFull)}
+          </button>
           <button type="button" className="inspector-foldall" title={t(M.expandAll)} aria-label={t(M.expandAll)} onClick={expandAll}>
             ⊕
           </button>

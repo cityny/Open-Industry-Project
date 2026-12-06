@@ -37,6 +37,7 @@ import {
   PILOTKEYS_KEY,
   PILOTWIRE_KEY,
   SHOWCABLES_KEY,
+  UIBASIC_KEY,
   GRIDSNAP_KEY,
   LIVESNAP_KEY,
   SHOWGRID_KEY,
@@ -1363,6 +1364,12 @@ export class EditorStore {
   setPilotInventory(open: boolean): void {
     if (this.state.mode !== 'pilot' || this.state.pilotInventory === open) return
     this.setState({ pilotInventory: open })
+  }
+
+  setUiBasic(uiBasic: boolean): void {
+    if (uiBasic === this.state.uiBasic) return
+    this.setState({ uiBasic })
+    persistPref(UIBASIC_KEY, String(uiBasic))
   }
 
   setShowCables(showCables: boolean): void {
