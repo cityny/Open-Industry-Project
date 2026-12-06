@@ -34,12 +34,14 @@ const BELT = 'oip.belt-conveyor'
 const BUTTON = 'oip.push-button'
 const EYE = 'oip.diffuse-sensor'
 const LAMP = 'oip.pilot-light'
+const CPU = 'oip.plc-cpu'
 
 export const SCENARIOS: readonly Scenario[] = [
   {
     id: 'conveyor-start-stop',
     template: 'start-stop',
     parts: [
+      { packageId: CPU, name: 'PLC', at: [-1.6, -1.4], lift: 0.9, params: {} },
       { packageId: BELT, name: 'Conveyor', at: [0, 0], params: { runTag: 'Run' } },
       { packageId: BUTTON, name: 'Start', at: [-0.6, -1.4], params: { tag: 'Start', text: 'START', buttonColor: '#1f9d3a' } },
       { packageId: BUTTON, name: 'Stop', at: [0.6, -1.4], params: { tag: 'Stop', text: 'STOP', buttonColor: '#b3140f' } },
@@ -49,6 +51,7 @@ export const SCENARIOS: readonly Scenario[] = [
     id: 'conveyor-eye',
     template: 'eye-stop',
     parts: [
+      { packageId: CPU, name: 'PLC', at: [-1.6, -1.4], lift: 0.9, params: {} },
       { packageId: BELT, name: 'Conveyor', at: [0, 0], params: { runTag: 'Run' } },
       { packageId: EYE, name: 'Eye', at: [0.4, -0.7], lift: 0.9, params: { tag: 'Eye' } },
       { packageId: BUTTON, name: 'Start', at: [-0.6, -1.4], params: { tag: 'Start', text: 'START', buttonColor: '#1f9d3a', momentary: false } },
@@ -58,6 +61,7 @@ export const SCENARIOS: readonly Scenario[] = [
     id: 'part-counter',
     template: 'part-counter',
     parts: [
+      { packageId: CPU, name: 'PLC', at: [-1.6, -1.4], lift: 0.9, params: {} },
       { packageId: BELT, name: 'Conveyor', at: [0, 0], params: {} },
       { packageId: EYE, name: 'Eye', at: [0.4, -0.7], lift: 0.9, params: { tag: 'Eye' } },
       { packageId: BUTTON, name: 'Reset', at: [-0.6, -1.4], params: { tag: 'Reset', text: 'RESET', buttonColor: '#2b6fd6' } },
@@ -67,6 +71,7 @@ export const SCENARIOS: readonly Scenario[] = [
     id: 'traffic-light',
     template: 'traffic-light',
     parts: [
+      { packageId: CPU, name: 'PLC', at: [-1.6, -1.4], lift: 0.9, params: {} },
       { packageId: LAMP, name: 'Red lamp', at: [-0.15, 0], lift: 1.2, params: { tag: 'Red', color: '#e53935' } },
       { packageId: LAMP, name: 'Yellow lamp', at: [0, 0], lift: 1.2, params: { tag: 'Yellow', color: '#fbc02d' } },
       { packageId: LAMP, name: 'Green lamp', at: [0.15, 0], lift: 1.2, params: { tag: 'Green', color: '#2fd45a' } },
@@ -76,6 +81,7 @@ export const SCENARIOS: readonly Scenario[] = [
     id: 'blinker',
     template: 'blinker',
     parts: [
+      { packageId: CPU, name: 'PLC', at: [-1.6, -1.4], lift: 0.9, params: {} },
       { packageId: LAMP, name: 'Lamp', at: [0.2, 0], lift: 1.2, params: { tag: 'Lamp', color: '#ffb020' } },
       { packageId: BUTTON, name: 'Enable', at: [-0.2, 0], params: { tag: 'Enable', text: 'ENABLE', momentary: false } },
     ],

@@ -36,6 +36,7 @@ import {
   PILOTHOTBAR_KEY,
   PILOTKEYS_KEY,
   PILOTWIRE_KEY,
+  SHOWCABLES_KEY,
   GRIDSNAP_KEY,
   LIVESNAP_KEY,
   SHOWGRID_KEY,
@@ -1362,6 +1363,12 @@ export class EditorStore {
   setPilotInventory(open: boolean): void {
     if (this.state.mode !== 'pilot' || this.state.pilotInventory === open) return
     this.setState({ pilotInventory: open })
+  }
+
+  setShowCables(showCables: boolean): void {
+    if (showCables === this.state.showCables) return
+    this.setState({ showCables })
+    persistPref(SHOWCABLES_KEY, String(showCables))
   }
 
   togglePilotAutoWire(): void {

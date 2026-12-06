@@ -7,6 +7,9 @@ import { deviceTags } from '../../plc'
 import { listTags } from '../../plc/tags'
 import type { DeviceTagField, TaggedPart } from '../../plc'
 
+/** the PLC CPU part stands for the controller itself, so it is not a device to connect to it */
+export const CPU_PACKAGE = 'oip.plc-cpu'
+
 export type FieldState = 'ok' | 'empty' | 'unknown'
 export type DeviceState = 'connected' | 'unconnected' | 'unknown'
 
@@ -59,7 +62,7 @@ export function lineStatus(parts: readonly TaggedPart[], source: string): LineSt
   const fits = (f: DeviceTagField, t: { section: string; type: string }): boolean => (f.section === null || f.section === t.section) && (f.type === null || t.type === f.type || (f.type === 'DINT' && t.type === 'INT') || (f.type === 'INT' && t.type === 'DINT'))
 
   const used = new Set<string>()
-  const devices: LineDevice[] = deviceTags(parts).map((d) => {
+  const devices: LineDevice[] = deviceTags(parts.filter((p) => p.packageId !== CPU_PACKAGE)).map((d) => {
     const fields: LineField[] = d.fields.map((f) => {
       const value = f.value.trim()
       const state: FieldState = value === '' ? 'empty' : known.has(value.toUpperCase()) || known.has(bare(value)) ? 'ok' : 'unknown'

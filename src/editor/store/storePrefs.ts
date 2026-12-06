@@ -41,6 +41,18 @@ export function readPilotWire(): boolean {
   }
 }
 
+export const SHOWCABLES_KEY = 'oip-web/show-cables'
+
+/** the cables between connected parts and the CPU: default ON */
+export function readShowCables(): boolean {
+  if (typeof localStorage === 'undefined') return true
+  try {
+    return localStorage.getItem(SHOWCABLES_KEY) !== 'false'
+  } catch {
+    return true
+  }
+}
+
 export const HOTBAR_SLOTS = 9
 
 /** the translucent key help in pilot mode: default ON */

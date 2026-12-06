@@ -33,6 +33,7 @@ import { disposeCollisionProxy, refreshCollisionProxy } from './collisionProxyMe
 import { DEFAULT_CAMERA_POSE } from '../api'
 import type {
   BoxPick,
+  CableView,
   GizmoConstraint,
   GizmoHandle,
   GizmoSnap,
@@ -73,6 +74,7 @@ import { TransformGizmo } from './gizmo'
 import { ResizeHandles } from './handles'
 import { RigGizmoOverlay } from './rigGizmoOverlay'
 import { GripAreaOverlay, type GripAreaView } from './gripAreaOverlay'
+import { CableOverlay } from './cableOverlay'
 import { OrbitGizmo } from './orbitGizmo'
 import * as robotGizmoDrag from './robotGizmoDrag'
 import type { RobotDrag } from './robotGizmoDrag'
@@ -191,6 +193,8 @@ export class RenderView implements IRenderView, IRenderViewTestSurface {
   readonly rigGizmoOverlay = new RigGizmoOverlay()
   /** internal - the grip area of the rig node selected in the Part Editor, drawn (gripAreaOverlay.ts) */
   readonly gripArea = new GripAreaOverlay()
+  /** internal - the cables between connected parts and the controller (cableOverlay.ts) */
+  readonly cables = new CableOverlay()
   /** internal - for viewport modules */
   readonly entries = new Map<string, Entry>()
   readonly seen = new Set<string>()
@@ -573,6 +577,7 @@ export class RenderView implements IRenderView, IRenderViewTestSurface {
       this.rigGizmoOverlay.root,
       this.gripArea.root,
       this.gripArea.heldRoot,
+      this.cables.root,
       this.overlays.rulerGroup,
       this.walk.presenceGroup,
     )
@@ -1869,6 +1874,11 @@ export class RenderView implements IRenderView, IRenderViewTestSurface {
 
   setPilotMenu(open: boolean): void {
     this.pilot.setMenuOpen(open)
+  }
+
+  setCables(cables: readonly CableView[]): void {
+    // enters or leaves collectOverlays with no syncScene, as the grip area does
+    if (this.cables.set(cables)) notifyBundleStructureChanged()
   }
 
   setPilotBuildCapture(on: boolean): void {

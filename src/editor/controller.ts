@@ -34,6 +34,7 @@ import * as dragOps from './controller/drag'
 import type { Drag } from './controller/drag'
 import * as pilotOps from './controller/pilot'
 import * as pilotBuildOps from './controller/pilotBuild'
+import { CableSync, syncCables } from './controller/cableSync'
 import * as placementOps from './controller/placement'
 import * as setpointOps from './controller/setpoints'
 import type { LiveSetpoints } from './controller/setpoints'
@@ -122,6 +123,7 @@ export class EditorController {
   private prevMode: EditorState['mode']
   private prevPilotInventory = false
   private prevPilotCapture = false
+  private readonly cableSync = new CableSync()
   private prevRunning: boolean
   private prevScene: SceneJSON
   // store.sceneLoads at the last store change: a move is a wholesale scene load (the swap cover's cue)
@@ -1431,6 +1433,7 @@ export class EditorController {
       // dropped by the store in the same change.)
     }
     this.prevMode = s.mode
+    syncCables(this.cableSync, this.view, s)
     const capture = s.mode === 'pilot' && (s.pilotBuild || s.pilotGrab !== null)
     if (this.prevPilotCapture !== capture) {
       this.prevPilotCapture = capture

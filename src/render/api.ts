@@ -207,6 +207,12 @@ export interface ScreenProjector {
   y: number
 }
 
+/** One cable to draw between two connected parts: a polyline in world metres and its colour (0xRRGGBB). */
+export interface CableView {
+  points: ReadonlyArray<readonly [number, number, number]>
+  color: number
+}
+
 /** editor callbacks pilot mode fires from inside the locked viewport */
 export interface PilotHandlers {
   /** the user left pilot mode (Esc / pointer-lock lost) - drop back to idle */
@@ -704,6 +710,8 @@ export interface IRenderView {
   setPilotActive(active: boolean, handlers?: PilotHandlers): void
   /** the pilot's inventory is open: release the pointer to click it, take it back when it closes */
   setPilotMenu(open: boolean): void
+  /** the cables drawn between connected parts and the controller; an empty list clears them */
+  setCables(cables: readonly CableView[]): void
   /** build mode: clicks act on release (a long press grabs) and the wheel turns the held part */
   setPilotBuildCapture(on: boolean): void
   /** carriable cargo centred in the pilot crosshair and within reach, or null */

@@ -19,6 +19,7 @@ const M = defineMessages('plcLine', {
   unconnected: '{count} not connected',
   unused: '{count} program signals no part uses',
   allGood: 'Everything is connected.',
+  cables: 'Draw cables in the scene from each connected part to the PLC CPU part',
   noParts: 'No part in the scene has tag fields yet. Add parts from the catalog, or use First automation.',
   partsHeading: 'Parts',
   tagsHeading: 'Program inputs and outputs',
@@ -108,6 +109,10 @@ export function PlcLineButton({ store, parts, source, viewOnly, onPickPart }: { 
                 {problems === 0 && s.counts.unusedTags === 0 && ' · ' + t(M.allGood)}
               </p>
             )}
+            <label className="cloud-auto">
+              <input type="checkbox" data-testid="line-cables" checked={store.getState().showCables} onChange={(e) => store.setShowCables(e.target.checked)} />
+              <span>{t(M.cables)}</span>
+            </label>
             {s.devices.length > 0 && <h3 className="line-heading">{t(M.partsHeading)}</h3>}
             <div className="line-list">
               {s.devices.map((d) => (
