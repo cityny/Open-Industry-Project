@@ -16,6 +16,7 @@ const CONTENT: Record<string, string> = {
   'editor/parts/bundledExamples.ts': 'the list of parts the app ships',
   'editor/tutorial/steps.ts': 'the tutorial walks through particular parts',
   'editor/prefetchSceneAssets.ts': "warms the demo's cargo textures before its first frame",
+  'editor/program/assistant.ts': 'the First automation scenarios place the parts they show (fork)',
 }
 
 /**
@@ -27,6 +28,7 @@ const KNOWN_COUPLINGS: Record<string, string> = {
   'core/parts/partPackage.ts': 'a stored unit load that names no pieces gets oip.pallet + oip.box (unitPiecesOf); a new one names its pieces',
   'core/stairReseat.ts': 'stairs re-seat on a platform by id: should be a declared snap capability',
   'core/builtInVersion.ts': 'the Pallet Spawner is hidden from the catalog by id: should be a manifest flag',
+  'editor/program/lineStatus.ts': 'the PLC CPU part stands for the controller in My line and the cables (fork): should be a declared capability',
 }
 
 const ID_IN_STRING = /^oip\.[a-z0-9]+(?:[-_.][a-z0-9]+)*$/
