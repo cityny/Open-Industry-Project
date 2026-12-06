@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { clearPackages, registerPackage } from '../../core/parts/partRegistry'
 import { PACKAGE_FORMAT } from '../../core/parts/partPackage'
 import type { PartPackage } from '../../core/parts/partPackage'
-import { lineStatus } from './lineStatus'
+import { lineStatus, qualifyFixes } from './lineStatus'
 
 const pkg = {
   format: PACKAGE_FORMAT,
@@ -47,5 +47,17 @@ describe('lineStatus', () => {
     registerPackage(pkg)
     const s = lineStatus([part('a', { tag: 'Line.Start' })] as never, SOURCE)
     expect(s.devices[0]!.state).toBe('connected')
+  })
+
+  it('with several programs a bare name needs its program, and the fix is offered', () => {
+    registerPackage(pkg)
+    const two = SOURCE + '\nPROGRAM Other\nVAR_INPUT\n  Go : BOOL;\nEND_VAR\nEND_PROGRAM'
+    const s = lineStatus([part('a', { tag: 'Start' }), part('b', { tag: 'Line.Start' }), part('c', { tag: 'Go' })] as never, two)
+    expect(s.devices.map((d) => d.fields[0]!.state)).toEqual(['bare', 'ok', 'bare'])
+    expect(qualifyFixes(s)).toEqual([
+      { id: 'a', key: 'tag', value: 'Line.Start' },
+      { id: 'c', key: 'tag', value: 'Other.Go' },
+    ])
+    expect(s.devices[0]!.fields[0]!.options).toEqual(['Line.Start', 'Line.Spare', 'Other.Go'])
   })
 })

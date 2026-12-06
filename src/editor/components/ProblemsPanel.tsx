@@ -43,7 +43,35 @@ const M = defineMessages('problems', {
   warningsHidden: { one: 'No errors. {count} warning hidden.', other: 'No errors. {count} warnings hidden.' },
   repeated: { one: 'repeated {count} time', other: 'repeated {count} times' },
   checking: 'Checking the program...',
+  filterAll: 'All',
+  filterErrors: 'Errors',
+  filterWarnings: 'Warnings',
+  filterNotes: 'Notes',
+  filterTitle: 'Show only this kind of line',
+  copy: 'Copy',
+  copyTitle: 'Copy the lines shown, as text',
+  copied: 'Copied',
+  copyFailed: 'Could not copy',
+  levelError: 'ERROR',
+  levelWarning: 'WARNING',
+  levelNote: 'NOTE',
+  noteEmpty: 'No notes.',
+  noneShown: 'Nothing of this kind.',
 })
+
+type Filter = 'all' | 'error' | 'warning' | 'note'
+
+/** the rows and notes a filter shows, as the lines the copy button copies */
+function linesOf(report: ProblemsReport, filter: Filter): string[] {
+  const out: string[] = []
+  for (const p of report.problems) {
+    if (filter !== 'all' && filter !== p.severity) continue
+    const where = p.line !== undefined ? ' (line ' + p.line + ')' : ''
+    out.push('[' + t(p.severity === 'error' ? M.levelError : M.levelWarning) + '] ' + p.group + ': ' + p.subject + ' - ' + p.message + where)
+  }
+  if (filter === 'all' || filter === 'note') for (const n of report.notes) out.push('[' + t(M.levelNote) + '] ' + n)
+  return out
+}
 
 interface ProblemsPanelProps {
   store: EditorStore
@@ -85,6 +113,16 @@ export function ProblemsPanel({ store, state, controller }: ProblemsPanelProps) 
   const diagnosticsRev = useSyncExternalStore(subscribeDiagnostics, partDiagnosticsRev)
   // in the store, so the PLC panel's "Show in Problems" can turn warnings on for a dock that is not mounted yet
   const showWarnings = state.problemsShowWarnings
+  const [filter, setFilterState] = useState<Filter>(showWarnings ? 'all' : 'error')
+  const [copied, setCopied] = useState<'ok' | 'fail' | null>(null)
+  const setFilter = (f: Filter): void => {
+    setFilterState(f)
+    store.setProblemsShowWarnings(f === 'all' || f === 'warning')
+  }
+  // the PLC panel's "Show in Problems" turns warnings on from outside
+  useEffect(() => {
+    if (showWarnings) setFilterState((f) => (f === 'error' ? 'all' : f))
+  }, [showWarnings])
   // the program as the checks see it: everything below reads this, not state.stProgram, so the rows,
   // their offsets and the fault match all describe one text
   const program = useSettled(state.stProgram, PROGRAM_CHECK_DELAY_MS)
@@ -158,7 +196,17 @@ export function ProblemsPanel({ store, state, controller }: ProblemsPanelProps) 
     )
   }
 
-  const problemRows = showWarnings ? report.problems : report.problems.filter((p) => p.severity === 'error')
+  const problemRows = report.problems.filter((p) => filter === 'all' || p.severity === filter)
+  const noteRows = filter === 'all' || filter === 'note' ? report.notes : []
+  const copyLines = (): void => {
+    const text = linesOf(report, filter).join('\n')
+    const done = (ok: boolean): void => {
+      setCopied(ok ? 'ok' : 'fail')
+      setTimeout(() => setCopied(null), 1500)
+    }
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => done(true), () => done(false))
+    else done(false)
+  }
 
   const go = (p: Problem): void => {
     if (p.offset !== undefined) {
@@ -184,36 +232,45 @@ export function ProblemsPanel({ store, state, controller }: ProblemsPanelProps) 
   return (
     <div className="problems-panel">
       <div className="problems-head">
-        <span className={`problems-count${report.errors > 0 ? ' bad' : ''}`}>
-          {t(M.errors, { count: report.errors })}
-        </span>
-        <button
-          type="button"
-          className={`problems-toggle${showWarnings ? ' on' : ''}`}
-          aria-pressed={showWarnings}
-          title={t(showWarnings ? M.hideWarnings : M.showWarnings)}
-          onClick={() => store.setProblemsShowWarnings(!showWarnings)}
-        >
-          {t(M.warnings, { count: report.warnings })}
+        <div className="problems-filters" role="group" aria-label={t(M.filterTitle)}>
+          {(
+            [
+              ['all', t(M.filterAll), report.errors + report.warnings + report.notes.length],
+              ['error', t(M.filterErrors), report.errors],
+              ['warning', t(M.filterWarnings), report.warnings],
+              ['note', t(M.filterNotes), report.notes.length],
+            ] as const
+          ).map(([id, label, count]) => (
+            <button
+              key={id}
+              type="button"
+              data-testid={'problems-filter-' + id}
+              className={'problems-toggle' + (filter === id ? ' on' : '') + (id === 'error' && report.errors > 0 ? ' bad' : '')}
+              aria-pressed={filter === id}
+              title={t(M.filterTitle)}
+              onClick={() => setFilter(id)}
+            >
+              {label} {count}
+            </button>
+          ))}
+        </div>
+        <button type="button" className="problems-toggle" data-testid="problems-copy" title={t(M.copyTitle)} onClick={copyLines}>
+          {copied === 'ok' ? t(M.copied) : copied === 'fail' ? t(M.copyFailed) : t(M.copy)}
         </button>
       </div>
 
       <div className="problems-list" role="list">
-        {problemRows.length === 0 && (
-          <div className="problems-empty">
-            {report.errors === 0 && report.warnings === 0
-              ? t(M.none)
-              : t(M.warningsHidden, { count: report.warnings })}
-          </div>
+        {problemRows.length === 0 && noteRows.length === 0 && (
+          <div className="problems-empty">{report.errors === 0 && report.warnings === 0 && report.notes.length === 0 ? t(M.none) : t(M.noneShown)}</div>
         )}
         {problemRows.map((p) => (
           <ProblemRow key={p.key} p={p} onGo={go} />
         ))}
       </div>
 
-      {report.notes.length > 0 && (
+      {noteRows.length > 0 && (
         <div className="problems-notes">
-          {report.notes.map((n) => (
+          {noteRows.map((n) => (
             <div className="problems-note" key={n}>
               {n}
             </div>

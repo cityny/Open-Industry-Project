@@ -91,7 +91,7 @@ try {
   expect(survey.program > 100, `the demo carries a ${survey.program}-char PLC program`)
 
   // ── clean baseline: the shipped demo has no errors and no coverage holes ──
-  expect(/0 errors/.test(await head(page)), 'the demo scene reports 0 errors')
+  expect(/Errors 0/.test(await head(page)), 'the demo scene reports 0 errors')
   expect((await notes(page)).length === 0, 'no coverage notes on the demo (nothing went unchecked)')
 
   // ── a PLC syntax error, typed, with the sim never started ──
@@ -122,7 +122,7 @@ try {
   // program they would fire on every tag it handles (one semicolon produced 36 warnings against a
   // scene that had not changed). They are suppressed while the program doesn't compile, in favour of
   // the note above.
-  expect(/0 warnings/.test(await head(page)), 'one syntax error does not manufacture a warning per tag')
+  expect(/Warnings 0/.test(await head(page)), 'one syntax error does not manufacture a warning per tag')
 
   // Clicking a program row must take you to the code. CodeMirror virtualizes its lines, so "the
   // offending line is among the rendered ones" is a real scroll assertion, not a text search, as
@@ -148,7 +148,7 @@ try {
   // loadStProgram is the wholesale-replacement path (what a scene import or Undo-to-saved does), and
   // the one that also puts the editor's buffer back - see the note above.
   await page.evaluate((src) => window.__oip.store.loadStProgram(src), original)
-  await page.waitForFunction(() => /0 errors/.test(document.querySelector('.problems-head')?.innerText ?? ''), { timeout: 5000 })
+  await page.waitForFunction(() => /Errors 0/.test(document.querySelector('.problems-head')?.innerText ?? ''), { timeout: 5000 })
   expect((await notes(page)).length === 0, 'fixing the program clears the row and the note')
 
   // ── two parts driving one tag: an error that otherwise shows only when the run starts ──
@@ -190,7 +190,7 @@ try {
   })
   expect(collision !== null, 'found two parts sharing a tag param to collide')
   if (collision) {
-    await page.waitForFunction(() => !/0 errors/.test(document.querySelector('.problems-head')?.innerText ?? ''), { timeout: 5000 })
+    await page.waitForFunction(() => !/Errors 0/.test(document.querySelector('.problems-head')?.innerText ?? ''), { timeout: 5000 })
     const list = await rows(page)
     expect(list.some((r) => r.includes(collision.tag)), `a row names the contested tag ${collision.tag}`)
     expect(list.some((r) => /writers/.test(r)), 'and says what is wrong with it (two writers)')
@@ -210,7 +210,7 @@ try {
   const headText = await head(page)
   expect(/warning/.test(headText), 'the warning count stays on the toggle even while warnings are hidden')
   const beforeToggle = (await rows(page)).length
-  await page.locator('.problems-toggle').click()
+  await page.locator('[data-testid="problems-filter-warning"]').click()
   await page.waitForTimeout(200)
   const afterToggle = (await rows(page)).length
   expect(afterToggle >= beforeToggle, `the toggle reveals warnings (${beforeToggle} -> ${afterToggle})`)
@@ -220,7 +220,7 @@ try {
   // program attaches. That panel keeps a one-line count and links to this dock for the list rather than keeping a
   // second copy, so the link has to open it with warnings on. Otherwise it opens onto "0 errors" and the tags it
   // counted are not shown.
-  const toggle = page.locator('.problems-toggle')
+  const toggle = page.locator('[data-testid="problems-filter-warning"]')
   if ((await toggle.getAttribute('aria-pressed')) === 'true') await toggle.click()
   const demoProgram = await page.evaluate(() => window.__oip.store.getState().stProgram)
   await page.evaluate(() => {

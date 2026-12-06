@@ -155,3 +155,11 @@
   margin-top: 3px;
 }
 
+
+.problems-filters {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  flex-wrap: wrap;
+}

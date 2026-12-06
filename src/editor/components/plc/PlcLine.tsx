@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { defineMessages, t } from '../../../core/i18n'
 import type { PartInstance } from '../../../core/types'
-import { lineStatus } from '../../program/lineStatus'
+import { lineStatus, qualifyFixes } from '../../program/lineStatus'
 import type { LineDevice } from '../../program/lineStatus'
 import type { EditorStore } from '../../store/store'
 import { CloseIcon } from '../toolbarIcons'
@@ -26,6 +26,10 @@ const M = defineMessages('plcLine', {
   stateConnected: 'connected',
   stateUnconnected: 'not connected',
   stateUnknown: 'unknown name',
+  stateBare: 'needs the program name',
+  bareHint: 'This project has several programs, so a signal name must say which program it belongs to, like Blinker.Enable.',
+  fixAll: 'Add the program name to {count} signals',
+  fixOne: 'Use {name}',
   select: 'Select',
   selectTitle: 'Select this part in the scene',
   none: '(none)',
@@ -47,7 +51,8 @@ function connect(store: EditorStore, id: string, key: string, value: string): vo
 }
 
 function DeviceRow({ d, store, viewOnly, onPick }: { d: LineDevice; store: EditorStore; viewOnly: boolean; onPick: () => void }): ReactElement {
-  const label = d.state === 'connected' ? t(M.stateConnected) : d.state === 'unknown' ? t(M.stateUnknown) : t(M.stateUnconnected)
+  const bareCount = d.fields.filter((f) => f.state === 'bare').length
+  const label = d.state === 'connected' ? t(M.stateConnected) : bareCount > 0 ? t(M.stateBare) : d.state === 'unknown' ? t(M.stateUnknown) : t(M.stateUnconnected)
   const fields = d.fields.filter((f) => f.value !== '' || f.options.length > 0)
   return (
     <div className="line-device" data-state={d.state} data-testid="line-device">
@@ -65,13 +70,18 @@ function DeviceRow({ d, store, viewOnly, onPick }: { d: LineDevice; store: Edito
           <span className="line-field-label">{f.label}</span>
           <select value={f.value} disabled={viewOnly} data-testid="line-field" onChange={(e) => connect(store, d.id, f.key, e.target.value)}>
             <option value="">{t(M.none)}</option>
-            {f.state === 'unknown' && <option value={f.value}>{f.value}</option>}
+            {(f.state === 'unknown' || f.state === 'bare') && <option value={f.value}>{f.value}</option>}
             {f.options.map((o) => (
               <option key={o} value={o}>
                 {o}
               </option>
             ))}
           </select>
+          {f.state === 'bare' && f.fix !== undefined && (
+            <button className="projects-action" title={t(M.bareHint)} disabled={viewOnly} onClick={() => connect(store, d.id, f.key, f.fix!)}>
+              {t(M.fixOne, { name: f.fix })}
+            </button>
+          )}
         </label>
       ))}
     </div>
@@ -83,6 +93,11 @@ export function PlcLineButton({ store, parts, source, viewOnly, onPickPart }: { 
   const [open, setOpen] = useState(false)
   const s = lineStatus(parts, source)
   const problems = s.counts.unconnected + s.counts.unknown
+  const fixes = qualifyFixes(s)
+  const fixAll = (): void => {
+    const scene = store.getState().scene
+    store.commit('Add the program name to signals', { ...scene, parts: scene.parts.map((p) => { const mine = fixes.filter((x) => x.id === p.id); return mine.length === 0 ? p : ({ ...p, params: { ...(p.params as Record<string, unknown>), ...Object.fromEntries(mine.map((x) => [x.key, x.value])) } } as PartInstance) }) })
+  }
   return (
     <>
       <button type="button" className="plc-act" data-testid="plc-act-line" title={t(M.buttonHint)} onClick={() => setOpen(true)}>
@@ -107,6 +122,14 @@ export function PlcLineButton({ store, parts, source, viewOnly, onPickPart }: { 
                 {s.counts.unconnected > 0 && ' · ' + t(M.unconnected, { count: s.counts.unconnected })}
                 {s.counts.unusedTags > 0 && ' · ' + t(M.unused, { count: s.counts.unusedTags })}
                 {problems === 0 && s.counts.unusedTags === 0 && ' · ' + t(M.allGood)}
+              </p>
+            )}
+            {fixes.length > 0 && (
+              <p className="cloud-status">
+                {t(M.bareHint)}{' '}
+                <button className="projects-action" data-testid="line-fix-all" disabled={viewOnly} onClick={fixAll}>
+                  {t(M.fixAll, { count: fixes.length })}
+                </button>
               </p>
             )}
             <label className="cloud-auto">
