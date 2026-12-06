@@ -704,6 +704,8 @@ export interface IRenderView {
   setPilotActive(active: boolean, handlers?: PilotHandlers): void
   /** the pilot's inventory is open: release the pointer to click it, take it back when it closes */
   setPilotMenu(open: boolean): void
+  /** build mode: clicks act on release (a long press grabs) and the wheel turns the held part */
+  setPilotBuildCapture(on: boolean): void
   /** carriable cargo centred in the pilot crosshair and within reach, or null */
   pilotLookBox(): BoxPick | null
   /** placed part ids under the pilot crosshair within reach, nearest first (interact candidates) */

@@ -9,6 +9,7 @@ import { createPart, createSdkPart, nextId } from '../../core/scene/scene'
 import { getPackage } from '../../core/parts/partRegistry'
 import { partFootprint } from '../../core/parts/partGeometry'
 import { PART_DEFS } from '../../core/types'
+import { packageCategory } from '../../core/parts/partCategory'
 import type { PartInstance, PartType, SceneJSON } from '../../core/types'
 import { surfaceAlignPose } from '../../core/snap/snapSurfacePose'
 import type { SnapCandidate, SnapPose } from '../../core/snap/snapFeatures'
@@ -111,9 +112,14 @@ export function computePlacing(pl: PlacementState, ec: PlacementDeps, type: Part
   // the scroll angle spinning on top - so a part can be placed straight onto a wall, a flank, or an
   // inclined bed from the catalog. Declared snap still evaluates after either path; N / Shift+N are the snap kill-switches, not Alt.
   const surface = ec.view.surfaceAt(clientX, clientY, session.exclude)
-  if (alt && surface) {
+  // Panel gear is mounted, not set down: aimed at a wall or a cabinet's back plate, its back is drawn flat onto that surface
+  // (its +Z faces out) and the scroll angle turns it about that normal. On a floor it stands as usual.
+  const mountPkg = type === 'part' && pl.pendingPackageId ? getPackage(pl.pendingPackageId) : undefined
+  const hitPlane = surface ? ec.trueSurfaceOf(surface) : null
+  const mounted = !alt && hitPlane !== null && mountPkg !== undefined && packageCategory(mountPkg) === 'Panel' && Math.abs(hitPlane.normal[1]) < 0.5
+  if ((alt || mounted) && surface) {
     const plane = ec.trueSurfaceOf(surface)
-    const aligned = surfaceAlignPose(draft, plane.point, plane.normal, ec.surfaceAlignAxis, pl.angle)
+    const aligned = mounted ? surfaceAlignPose(draft, plane.point, plane.normal, 2, 0, pl.angle) : surfaceAlignPose(draft, plane.point, plane.normal, ec.surfaceAlignAxis, pl.angle)
     draft.position = [...aligned.position] as [number, number, number]
     draft.rotationY = aligned.rotationY
     if (aligned.rotationX) draft.rotationX = aligned.rotationX
@@ -142,7 +148,7 @@ export function computePlacing(pl: PlacementState, ec: PlacementDeps, type: Part
   }
   // Alt (face align) is explicit and complete: suppress the ambient snap so a neighbour can't pull a
   // declared-flush mover (a box) off the aligned pose. Without Alt, ambient snap runs.
-  const candidate = ec.applyLiveSnap(draft, proposed, alt, session.exclude)
+  const candidate = ec.applyLiveSnap(draft, proposed, alt || mounted, session.exclude)
   if (!candidate) return { part: draft, candidate: null, clientX, clientY }
   // A snap can raise the draft to the target conveyor's belt height (a non-default floor plane); re-resolve
   // its rest:'surfaceBelow' param so the preview legs already reach the floor (WYSIWYG), matching what the

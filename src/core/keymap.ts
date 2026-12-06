@@ -223,6 +223,8 @@ export const KEY_BINDINGS = [
   { id: 'pilot.rotate', mode: 'pilot', group: 'Pilot mode', label: 'Turn the held part', keys: ['KeyR'] },
   { id: 'pilot.remove', mode: 'pilot', group: 'Pilot mode', label: 'Remove the part you look at', keys: ['KeyX'] },
   { id: 'pilot.pick', mode: 'pilot', group: 'Pilot mode', label: 'Take the part you look at', keys: ['KeyV'], hint: 'puts its kind in your hand' },
+  { id: 'pilot.grab', mode: 'pilot', group: 'Pilot mode', label: 'Move the part you look at', keys: ['KeyG'], hint: 'or hold the click on it; E puts it down, X deletes it, B cancels' },
+  { id: 'pilot.edit', mode: 'pilot', group: 'Pilot mode', label: 'Edit the settings of the part you look at', keys: ['KeyT'], hint: 'leaves the walk and selects it' },
   { id: 'pilot.undo', mode: 'pilot', group: 'Pilot mode', label: 'Undo', keys: ['ctrl+KeyZ'], match: 'logical' },
   { id: 'pilot.redo', mode: 'pilot', group: 'Pilot mode', label: 'Redo', keys: ['ctrl+shift+KeyZ', 'ctrl+KeyY'], match: 'logical' },
   { id: 'pilot.keys', mode: 'pilot', group: 'Pilot mode', label: 'Show or hide the key help', keys: ['KeyH'] },

@@ -4,7 +4,7 @@
 // own commit, so each placement is one undo step. Pilot mode is the only mode this runs in.
 
 import { getPackage } from '../../core/parts/partRegistry'
-import type { SceneJSON } from '../../core/types'
+import type { PartInstance, SceneJSON } from '../../core/types'
 import { defineMessages, t } from '../../core/i18n'
 import { beginPlacingSession, computePlacing, endPlacingSession, placePart } from './placement'
 import type { PlacementDeps } from './placement'
@@ -23,12 +23,24 @@ const M = defineMessages('pilotBuild', {
   nothingToUndo: 'Nothing to undo',
   nothingToRedo: 'Nothing to redo',
   readOnly: 'This project is view-only',
+  nothingToMove: 'Nothing to move there',
+  moving: 'Moving {name}: E puts it down, X deletes it, B cancels',
+  moved: 'Moved {name}',
+  cancelled: 'Move cancelled',
+  nothingToEdit: 'Nothing to edit there',
 })
 
 /** what building reads and drives: the placement session and its helpers, plus the viewport it aims through */
 export type PilotBuildDeps = PlacementDeps & Pick<EditorController, 'placement' | 'container'>
 
 const QUARTER_TURN = Math.PI / 2
+/** one wheel notch turns the held part this much, the same each way */
+const WHEEL_TURN = Math.PI / 12
+
+/** the grab the preview session is set up for, so a new grab (or none) starts a fresh one */
+let grabKey: string | null = null
+/** the grabbed part as the preview last posed it */
+let grabPose: PartInstance | null = null
 
 function holding(ec: PilotBuildDeps): string | null {
   const s = ec.store.getState()
@@ -38,11 +50,79 @@ function holding(ec: PilotBuildDeps): string | null {
 
 /** End the preview session, putting the scene back as it was before the staged part. Safe to call at any time. */
 export function stopPilotBuild(ec: PilotBuildDeps): void {
+  grabKey = null
+  grabPose = null
   if (ec.placement.session) endPlacingSession(ec.placement, ec)
+}
+
+function grabbing(ec: PilotBuildDeps): string | null {
+  const s = ec.store.getState()
+  return s.mode === 'pilot' && !ec.readOnly ? s.pilotGrab : null
+}
+
+/** Keep the part being moved posed under the crosshair, staged in place of where it stood. */
+function tickGrab(ec: PilotBuildDeps, id: string): void {
+  const pl = ec.placement
+  const orig = (pl.session && grabKey === id ? pl.session.base : ec.store.getState().scene).parts.find((p) => p.id === id)
+  if (orig?.type !== 'part' || !getPackage(orig.packageId)) {
+    stopPilotBuild(ec)
+    ec.store.setPilotGrab(null)
+    return
+  }
+  if (!pl.session || grabKey !== id) {
+    stopPilotBuild(ec)
+    pl.pendingPackageId = orig.packageId
+    pl.angle = 0
+    beginPlacingSession(pl, ec, 'part')
+    if (pl.session) pl.session.exclude = new Set([pl.session.id, id])
+    grabKey = id
+  }
+  const session = pl.session
+  if (!session) return
+  const r = ec.container.getBoundingClientRect()
+  const preview = computePlacing(pl, ec, 'part', r.left + r.width / 2, r.top + r.height / 2, false)
+  pl.preview = preview
+  if (!preview) return
+  const p = preview.part
+  const moved = {
+    ...orig,
+    position: [...p.position] as [number, number, number],
+    rotationY: p.rotationY,
+    rotationX: p.rotationX ?? 0,
+    rotationZ: p.rotationZ ?? 0,
+    params: { ...orig.params, ...(preview.candidate?.paramOverrides ?? {}) },
+  } as PartInstance
+  const last = grabPose
+  if (last && last.rotationY === moved.rotationY && last.rotationX === moved.rotationX && last.rotationZ === moved.rotationZ && last.position[0] === moved.position[0] && last.position[1] === moved.position[1] && last.position[2] === moved.position[2]) return
+  grabPose = moved
+  const next: SceneJSON = { ...session.base, parts: session.base.parts.map((x) => (x.id === id ? moved : x)) }
+  session.staged = next
+  ec.store.setTransient(next)
+}
+
+/** E or a click while moving a part: put it down where it is posed, as one undo step. */
+function dropGrab(ec: PilotBuildDeps, id: string): void {
+  const session = ec.placement.session
+  const moved = grabPose
+  if (!session || !moved || grabKey !== id) return
+  const base = session.base
+  const name = nameOf(ec, id)
+  const next: SceneJSON = { ...base, parts: base.parts.map((x) => (x.id === id ? moved : x)) }
+  stopPilotBuild(ec)
+  ec.store.commit('Move ' + name, next, { before: base })
+  ec.store.select(null)
+  ec.store.setPilotGrab(null)
+  ec.store.flashViewportHint(t(M.moved, { name }))
 }
 
 /** Once per frame: keep the held part's preview under the crosshair. */
 export function pilotBuildTick(ec: PilotBuildDeps): void {
+  const grab = grabbing(ec)
+  if (grab !== null) {
+    tickGrab(ec, grab)
+    return
+  }
+  if (grabKey !== null) stopPilotBuild(ec)
   const id = holding(ec)
   const pl = ec.placement
   if (id === null || !getPackage(id)) {
@@ -83,6 +163,11 @@ export function pilotBuildTick(ec: PilotBuildDeps): void {
 
 /** E or a click while holding a part: place it. False when nothing is held, so the walk's own Use runs. */
 export function pilotBuildInteract(ec: PilotBuildDeps): boolean {
+  const grab = grabbing(ec)
+  if (grab !== null) {
+    dropGrab(ec, grab)
+    return true
+  }
   if (holding(ec) === null) return false
   const preview = ec.placement.preview
   if (!preview || !ec.placement.session) return true
@@ -125,12 +210,42 @@ export function pilotBuildAction(ec: PilotBuildDeps & Pick<EditorController, 'vi
       return
     case 'pilot.build':
       if (ec.readOnly) return void store.flashViewportHint(t(M.readOnly))
+      if (s.pilotGrab !== null) {
+        stopPilotBuild(ec)
+        store.setPilotGrab(null)
+        return void store.flashViewportHint(t(M.cancelled))
+      }
       store.setPilotBuild(!s.pilotBuild)
       store.flashViewportHint(t(s.pilotBuild ? M.buildOff : M.buildOn))
       return
     case 'pilot.rotate':
       ec.placement.angle += QUARTER_TURN
       return
+    case 'pilot.turnLeft':
+      ec.placement.angle -= WHEEL_TURN
+      return
+    case 'pilot.turnRight':
+      ec.placement.angle += WHEEL_TURN
+      return
+    case 'pilot.grab': {
+      if (ec.readOnly) return void store.flashViewportHint(t(M.readOnly))
+      if (s.pilotGrab !== null) return
+      const id = lookedAt(ec)
+      const part = id === undefined ? undefined : s.scene.parts.find((p) => p.id === id)
+      if (part?.type !== 'part') return void store.flashViewportHint(t(M.nothingToMove))
+      stopPilotBuild(ec)
+      store.setPilotGrab(part.id)
+      store.flashViewportHint(t(M.moving, { name: nameOf(ec, part.id) }))
+      return
+    }
+    case 'pilot.edit': {
+      const id = lookedAt(ec)
+      if (id === undefined) return void store.flashViewportHint(t(M.nothingToEdit))
+      stopPilotBuild(ec)
+      store.exitPilot()
+      store.select(id)
+      return
+    }
     case 'pilot.undo':
     case 'pilot.redo': {
       if (ec.readOnly) return void store.flashViewportHint(t(M.readOnly))
@@ -145,10 +260,11 @@ export function pilotBuildAction(ec: PilotBuildDeps & Pick<EditorController, 'vi
     }
     case 'pilot.remove': {
       if (ec.readOnly) return void store.flashViewportHint(t(M.readOnly))
-      const id = lookedAt(ec)
+      const id = s.pilotGrab ?? lookedAt(ec)
       if (id === undefined) return void store.flashViewportHint(t(M.nothingToRemove))
       const name = nameOf(ec, id)
       stopPilotBuild(ec)
+      store.setPilotGrab(null)
       store.select(id)
       store.deleteSelection()
       store.select(null)

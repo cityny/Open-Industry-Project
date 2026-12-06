@@ -121,6 +121,7 @@ export class EditorController {
   vsnap: { source: Vector3 | null } | null = null
   private prevMode: EditorState['mode']
   private prevPilotInventory = false
+  private prevPilotCapture = false
   private prevRunning: boolean
   private prevScene: SceneJSON
   // store.sceneLoads at the last store change: a move is a wholesale scene load (the swap cover's cue)
@@ -1430,6 +1431,11 @@ export class EditorController {
       // dropped by the store in the same change.)
     }
     this.prevMode = s.mode
+    const capture = s.mode === 'pilot' && (s.pilotBuild || s.pilotGrab !== null)
+    if (this.prevPilotCapture !== capture) {
+      this.prevPilotCapture = capture
+      this.view.setPilotBuildCapture(capture)
+    }
     if (this.prevPilotInventory !== s.pilotInventory) {
       this.prevPilotInventory = s.pilotInventory
       this.view.setPilotMenu(s.pilotInventory)

@@ -48,5 +48,13 @@ Keep this list current. A merge from upstream should be checked against it.
 - **H** hides the translucent key help. With build mode off, E keeps its walking job (use a device, carry cargo).
 - The magnet is the editor's "Magnet (face snap)" toggle (Shift+N): any part is drawn flush to a neighbour's face within
   20 cm and can still be pulled away. Cargo is left out on purpose.
-- Not done yet: grabbing and moving a placed part (today: take it with V, remove it with X, place it again), and wiring from
-  the walk.
+- **Moving a placed part:** aim at it and press **G**, or hold the click on it for 1.5 s (build mode on). It follows the crosshair;
+  **E** or a click puts it down (one undo step), **X** deletes it, **B** cancels. **T** leaves the walk and selects the part so its
+  settings open in the Inspector. The moved part starts from its default orientation and takes the wheel angle.
+- **Turning the held part:** the mouse wheel, in 15 degree steps, the same each way. A part mounted on a surface turns about
+  that surface's normal (its Z axis); on a floor it turns about the vertical.
+- **Mounting panel gear:** parts in the Panel category (PLC CPU, I/O modules, breakers, the DIN rail ...) aimed at a wall, a
+  cabinet's back plate or any near-vertical surface are seated back-first, flat on it, with their front facing out
+  (`placement.ts` computePlacing, `surfaceAlignPose` with `spin`). On a floor they stand as usual. Holding Alt still does the
+  explicit face snap for any part.
+- Not done yet: wiring from the walk.

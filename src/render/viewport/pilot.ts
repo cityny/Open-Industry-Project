@@ -71,12 +71,17 @@ export interface PilotCallbacks {
   /** the user pressed the interact button (E / F / left-click) */
   onInteract: () => void
   /** a build key (B, Tab, R, X, V, Ctrl+Z, 1-9, ...): the editor decides what it does */
-  onAction?: (action: KeyActionId) => void
+  onAction?: (action: string) => void
 }
+
+/** how long a click is held before it grabs the part under the crosshair */
+const LONG_PRESS_MS = 1500
+/** wheel travel (px of deltaY) that counts as one notch */
+const WHEEL_NOTCH = 100
 
 /** the pilot actions that are the editor's to handle, not walking */
 const BUILD_ACTIONS: ReadonlySet<string> = new Set([
-  'pilot.build', 'pilot.inventory', 'pilot.rotate', 'pilot.remove', 'pilot.pick', 'pilot.undo', 'pilot.redo', 'pilot.keys',
+  'pilot.build', 'pilot.inventory', 'pilot.rotate', 'pilot.grab', 'pilot.edit', 'pilot.remove', 'pilot.pick', 'pilot.undo', 'pilot.redo', 'pilot.keys',
   'pilot.slot1', 'pilot.slot2', 'pilot.slot3', 'pilot.slot4', 'pilot.slot5', 'pilot.slot6', 'pilot.slot7', 'pilot.slot8', 'pilot.slot9',
 ])
 
@@ -157,6 +162,11 @@ export class Pilot {
   private isActive = false
   /** the inventory is open: the pointer is free to click it, and losing the lock is not leaving */
   private menuOpen = false
+  /** build mode is on: a click acts on release (a long press grabs the part under the crosshair) and the wheel turns the held part */
+  private buildCapture = false
+  private pressTimer: ReturnType<typeof setTimeout> | null = null
+  private pressLong = false
+  private wheelAcc = 0
   private disposed = false
   /** analog walk input from the mobile virtual joystick: forward (+ = ahead) and strafe (+ = right),
    *  each in [-1, 1]. Used alongside the WASD key set; zeroed on a touch device's keyless walk. */
@@ -190,6 +200,8 @@ export class Pilot {
     this.callbacks = callbacks
     this.surfaceVelocity = surfaceVelocity
     canvas.addEventListener('pointerdown', this.onPointerDown)
+    window.addEventListener('pointerup', this.onPointerUp)
+    window.addEventListener('wheel', this.onWheel, { capture: true, passive: false })
     window.addEventListener('mousemove', this.onMouseMove)
     window.addEventListener('keydown', this.onKeyDown, true)
     window.addEventListener('keyup', this.onKeyUp, true)
@@ -289,6 +301,8 @@ export class Pilot {
     if (!this.isActive) return
     this.isActive = false
     this.menuOpen = false
+    this.buildCapture = false
+    this.cancelPress()
     this.keys.clear()
     this.moveFwd = 0
     this.moveStrafe = 0
@@ -400,6 +414,8 @@ export class Pilot {
     this.disposed = true
     this.exit(false)
     this.canvas.removeEventListener('pointerdown', this.onPointerDown)
+    window.removeEventListener('pointerup', this.onPointerUp)
+    window.removeEventListener('wheel', this.onWheel, { capture: true })
     window.removeEventListener('mousemove', this.onMouseMove)
     window.removeEventListener('keydown', this.onKeyDown, true)
     window.removeEventListener('keyup', this.onKeyUp, true)
@@ -589,7 +605,48 @@ export class Pilot {
       req?.catch?.(() => {})
       return
     }
-    if (e.button === 0) this.callbacks.onInteract()
+    if (e.button !== 0) return
+    if (!this.buildCapture) {
+      this.callbacks.onInteract()
+      return
+    }
+    this.cancelPress()
+    this.pressLong = false
+    this.pressTimer = setTimeout(() => {
+      this.pressTimer = null
+      this.pressLong = true
+      this.callbacks.onAction?.('pilot.grab')
+    }, LONG_PRESS_MS)
+  }
+
+  private cancelPress(): void {
+    if (this.pressTimer !== null) clearTimeout(this.pressTimer)
+    this.pressTimer = null
+  }
+
+  private onPointerUp = (e: PointerEvent): void => {
+    if (e.button !== 0 || this.pressTimer === null) return
+    this.cancelPress()
+    if (this.isActive && !this.pressLong) this.callbacks.onInteract()
+  }
+
+  /** the wheel turns the held part a notch at a time, the same each way */
+  private onWheel = (e: WheelEvent): void => {
+    if (!this.isActive || !this.buildCapture || this.menuOpen) return
+    e.preventDefault()
+    e.stopPropagation()
+    this.wheelAcc += e.deltaY
+    while (Math.abs(this.wheelAcc) >= WHEEL_NOTCH) {
+      this.callbacks.onAction?.(this.wheelAcc < 0 ? 'pilot.turnLeft' : 'pilot.turnRight')
+      this.wheelAcc -= Math.sign(this.wheelAcc) * WHEEL_NOTCH
+    }
+  }
+
+  /** Build mode on or off: see `buildCapture`. */
+  setBuildCapture(on: boolean): void {
+    this.buildCapture = on
+    this.wheelAcc = 0
+    if (!on) this.cancelPress()
   }
 
   private onMouseMove = (e: MouseEvent): void => {
@@ -661,6 +718,7 @@ export class Pilot {
   setMenuOpen(open: boolean): void {
     if (this.menuOpen === open) return
     this.menuOpen = open
+    this.cancelPress()
     if (!this.isActive || this.touchMode || this.headsetRig) return
     if (open) {
       this.keys.clear()

@@ -371,6 +371,8 @@ export interface EditorState {
   /** build from the walk (docs/fork-design.md): building is on, the held package, the open inventory, the key help, the nine slots */
   pilotBuild: boolean
   pilotPackageId: string | null
+  /** the id of the placed part being moved from the walk, or null */
+  pilotGrab: string | null
   pilotInventory: boolean
   pilotKeys: boolean
   pilotHotbar: (string | null)[]
@@ -566,6 +568,7 @@ export function initialEditorState(scene: SceneJSON | undefined, stProgram: stri
     pilotPrompt: null,
     pilotBuild: false,
     pilotPackageId: null,
+    pilotGrab: null,
     pilotInventory: false,
     pilotKeys: readPilotKeys(),
     pilotHotbar: readPilotHotbar(),

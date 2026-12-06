@@ -1338,18 +1338,24 @@ export class EditorStore {
 
   enterPilot(): void {
     if (this.state.mode === 'pilot') return
-    this.setState({ mode: 'pilot', placingType: null, selectedIds: [], selectedRigNode: null, pilotPrompt: null, pilotBuild: false, pilotInventory: false })
+    this.setState({ mode: 'pilot', placingType: null, selectedIds: [], selectedRigNode: null, pilotPrompt: null, pilotBuild: false, pilotInventory: false, pilotGrab: null })
   }
 
   exitPilot(): void {
     if (this.state.mode !== 'pilot') return
-    this.setState({ mode: 'idle', pilotPrompt: null, pilotBuild: false, pilotInventory: false })
+    this.setState({ mode: 'idle', pilotPrompt: null, pilotBuild: false, pilotInventory: false, pilotGrab: null })
   }
 
   /** Build mode on or off while walking. On with nothing held opens the inventory. */
   setPilotBuild(on: boolean): void {
     if (this.state.mode !== 'pilot' || this.state.readOnly) return
     this.setState({ pilotBuild: on, pilotInventory: on && this.state.pilotPackageId === null })
+  }
+
+  /** Start or end moving a placed part from the walk (controller/pilotBuild.ts). */
+  setPilotGrab(id: string | null): void {
+    if (this.state.mode !== 'pilot' || this.state.pilotGrab === id) return
+    this.setState({ pilotGrab: id, pilotInventory: false })
   }
 
   setPilotInventory(open: boolean): void {

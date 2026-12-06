@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import type { SdkPart } from '../types'
 import { findSnap } from './snapFeatures'
+import { surfaceAlignPose } from './snapSurfacePose'
 import { clearPackages, registerPackage } from '../parts/partRegistry'
 import { PACKAGE_FORMAT } from '../parts/partPackage'
 import type { PartPackage } from '../parts/partPackage'
@@ -42,5 +43,22 @@ describe('magnet snap', () => {
     registerPackage(pkg())
     const c = findSnap(block('b', 1.1, 0), { position: [1.1, 0, 0], rotationY: 0 }, [block('a', 0, 0)], { magnet: false })
     expect(c).toBeNull()
+  })
+})
+
+describe('mounting on a wall', () => {
+  afterEach(() => clearPackages())
+
+  it('seats the back flat on the surface and spins about its normal', () => {
+    registerPackage(pkg())
+    const part = block('m', 0, 0)
+    // a wall facing +X at x = 2: the part's +Z turns onto it
+    const flat = surfaceAlignPose(part, [2, 1, 0], [1, 0, 0], 2, 0, 0)
+    const turned = surfaceAlignPose(part, [2, 1, 0], [1, 0, 0], 2, 0, Math.PI / 2)
+    // a 1 x 1 footprint touches the wall at the same distance however it is rolled
+    expect(flat.position[0]).toBeCloseTo(turned.position[0], 6)
+    expect(flat.position[0]).toBeGreaterThan(2)
+    // and rolling changes its orientation, not where it sits
+    expect(`${flat.rotationY},${flat.rotationX},${flat.rotationZ}`).not.toBe(`${turned.rotationY},${turned.rotationX},${turned.rotationZ}`)
   })
 })

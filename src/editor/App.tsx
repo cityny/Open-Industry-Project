@@ -438,7 +438,7 @@ function nullView(): IRenderView {
     isVRPresenting: () => false,
     partWorldPosition: () => null,
     worldToScreen: () => ({ x: 0, y: 0, visible: false }),
-    setPilotActive() {}, setPilotMenu() {},
+    setPilotActive() {}, setPilotMenu() {}, setPilotBuildCapture() {},
     pilotLookBox: () => null,
     pilotLookParts: () => [],
     pilotLookDockLeaf: () => null,

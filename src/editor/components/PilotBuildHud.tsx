@@ -7,11 +7,15 @@ import type { PartPackage } from '../../core/parts/partPackage'
 import type { EditorState, EditorStore } from '../store/store'
 
 const M = defineMessages('pilotBuildHud', {
-  move: 'Move',
+  walk: 'Move',
   use: 'Use, or place the held part',
   build: 'Build mode',
   inventory: 'Inventory',
   turn: 'Turn the part',
+  wheel: 'Turn it in small steps',
+  move: 'Move what you look at (or hold the click on it)',
+  editPart: 'Edit its settings',
+  keyWheel: 'Wheel',
   remove: 'Remove what you look at',
   take: 'Take what you look at',
   undo: 'Undo',
@@ -88,13 +92,16 @@ export function PilotKeys({ state }: { state: EditorState }) {
           <Cap label="S" code="KeyS" held={held} />
           <Cap label="D" code="KeyD" held={held} />
         </div>
-        <span className="pilot-pk-text">{t(M.move)}</span>
+        <span className="pilot-pk-text">{t(M.walk)}</span>
       </div>
       <div className="pilot-pk-list" aria-hidden="true">
         {row(<Cap label="E" code={['KeyE', 'KeyF']} held={held} />, t(M.use))}
         {row(<Cap label="B" code="KeyB" held={held} />, t(M.build))}
         {row(<Cap label={t(M.keyTab)} code="Tab" held={held} wide />, t(M.inventory))}
         {row(<Cap label="R" code="KeyR" held={held} />, t(M.turn), off)}
+        {row(<Cap label={t(M.keyWheel)} code="" held={held} wide />, t(M.wheel), off)}
+        {row(<Cap label="G" code="KeyG" held={held} />, t(M.move), off)}
+        {row(<Cap label="T" code="KeyT" held={held} />, t(M.editPart), off)}
         {row(<Cap label="X" code="KeyX" held={held} />, t(M.remove), off)}
         {row(<Cap label="V" code="KeyV" held={held} />, t(M.take), off)}
         {row(

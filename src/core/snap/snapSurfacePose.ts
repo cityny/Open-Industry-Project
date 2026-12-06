@@ -97,7 +97,7 @@ export function surfaceRestPose(
  * `alignAxis` (0=+X, 1=+Y, 2=+Z, 3=−X, 4=−Y, 5=−Z; default 1) picks which local axis turns onto the normal. The
  * alignment replaces the orientation with the canonical aligned basis (remaining twist least-rolled toward
  * world-up, Gram-Schmidt), so a box Alt-dropped on a 15° bed lies flat; releasing Alt restores the part's pose, and
- * `extraYaw` (scroll-to-rotate) spins about world Y on top. Expressed as the scene's YXZ euler (rotationY +
+ * `extraYaw` (scroll-to-rotate) spins about world Y on top, and `spin` about the normal the part is aligned to. Expressed as the scene's YXZ euler (rotationY +
  * optional rotationX/rotationZ, the tilt fields planar systems ignore).
  */
 export function surfaceAlignPose(
@@ -106,6 +106,7 @@ export function surfaceAlignPose(
   normal: [number, number, number],
   alignAxis: number,
   extraYaw: number,
+  spin = 0,
 ): SnapPose {
   const n = unit3(normal)
   const axis = ((alignAxis % 6) + 6) % 6
@@ -133,6 +134,19 @@ export function surfaceAlignPose(
     X = cross3(u, d)
     Y = u
     Z = d
+  }
+  // `spin` turns the part about the surface normal it is aligned to: the roll of a part mounted on a wall
+  if (spin !== 0) {
+    const turn = (v: V3): V3 => {
+      const c = Math.cos(spin)
+      const s = Math.sin(spin)
+      const k = cross3(d, v)
+      const dot = d.x * v.x + d.y * v.y + d.z * v.z
+      return { x: v.x * c + k.x * s + d.x * dot * (1 - c), y: v.y * c + k.y * s + d.y * dot * (1 - c), z: v.z * c + k.z * s + d.z * dot * (1 - c) }
+    }
+    X = turn(X)
+    Y = turn(Y)
+    Z = turn(Z)
   }
   // scroll-to-rotate spins the whole aligned basis about world Y (the collision-reposition angle)
   if (extraYaw !== 0) {

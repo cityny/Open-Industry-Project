@@ -1871,6 +1871,10 @@ export class RenderView implements IRenderView, IRenderViewTestSurface {
     this.pilot.setMenuOpen(open)
   }
 
+  setPilotBuildCapture(on: boolean): void {
+    this.pilot.setBuildCapture(on)
+  }
+
   pilotPose(): { position: [number, number, number]; yaw: number } | null {
     return this.pilot.active ? this.pilot.pose : null
   }
