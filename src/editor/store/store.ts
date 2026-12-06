@@ -35,6 +35,7 @@ import {
   HOTBAR_SLOTS,
   PILOTHOTBAR_KEY,
   PILOTKEYS_KEY,
+  PILOTWIRE_KEY,
   GRIDSNAP_KEY,
   LIVESNAP_KEY,
   SHOWGRID_KEY,
@@ -1361,6 +1362,12 @@ export class EditorStore {
   setPilotInventory(open: boolean): void {
     if (this.state.mode !== 'pilot' || this.state.pilotInventory === open) return
     this.setState({ pilotInventory: open })
+  }
+
+  togglePilotAutoWire(): void {
+    const pilotAutoWire = !this.state.pilotAutoWire
+    this.setState({ pilotAutoWire })
+    persistPref(PILOTWIRE_KEY, String(pilotAutoWire))
   }
 
   togglePilotKeys(): void {

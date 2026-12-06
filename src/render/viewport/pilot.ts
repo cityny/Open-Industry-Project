@@ -81,7 +81,7 @@ const WHEEL_NOTCH = 100
 
 /** the pilot actions that are the editor's to handle, not walking */
 const BUILD_ACTIONS: ReadonlySet<string> = new Set([
-  'pilot.build', 'pilot.inventory', 'pilot.rotate', 'pilot.grab', 'pilot.edit', 'pilot.remove', 'pilot.pick', 'pilot.undo', 'pilot.redo', 'pilot.keys',
+  'pilot.build', 'pilot.inventory', 'pilot.rotate', 'pilot.grab', 'pilot.edit', 'pilot.wire', 'pilot.remove', 'pilot.pick', 'pilot.undo', 'pilot.redo', 'pilot.keys',
   'pilot.slot1', 'pilot.slot2', 'pilot.slot3', 'pilot.slot4', 'pilot.slot5', 'pilot.slot6', 'pilot.slot7', 'pilot.slot8', 'pilot.slot9',
 ])
 

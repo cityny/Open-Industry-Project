@@ -18,6 +18,7 @@ import {
   readFaceSnap,
   readPilotHotbar,
   readPilotKeys,
+  readPilotWire,
   readFlowArrows,
   readGridSnap,
   readLiveSnap,
@@ -375,6 +376,8 @@ export interface EditorState {
   pilotGrab: string | null
   pilotInventory: boolean
   pilotKeys: boolean
+  /** a part placed from the walk gets its tags named (and so appears in the Watch panel) */
+  pilotAutoWire: boolean
   pilotHotbar: (string | null)[]
   /**
    * Dock-door leaves the walking character has used this walk session: building id → the leaf keys that
@@ -571,6 +574,7 @@ export function initialEditorState(scene: SceneJSON | undefined, stProgram: stri
     pilotGrab: null,
     pilotInventory: false,
     pilotKeys: readPilotKeys(),
+    pilotAutoWire: readPilotWire(),
     pilotHotbar: readPilotHotbar(),
     walkDoors: null,
     walkFlex: null,

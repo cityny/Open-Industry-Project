@@ -225,6 +225,7 @@ export const KEY_BINDINGS = [
   { id: 'pilot.pick', mode: 'pilot', group: 'Pilot mode', label: 'Take the part you look at', keys: ['KeyV'], hint: 'puts its kind in your hand' },
   { id: 'pilot.grab', mode: 'pilot', group: 'Pilot mode', label: 'Move the part you look at', keys: ['KeyG'], hint: 'or hold the click on it; E puts it down, X deletes it, B cancels' },
   { id: 'pilot.edit', mode: 'pilot', group: 'Pilot mode', label: 'Edit the settings of the part you look at', keys: ['KeyT'], hint: 'leaves the walk and selects it' },
+  { id: 'pilot.wire', mode: 'pilot', group: 'Pilot mode', label: 'Name the tags of new parts', keys: ['KeyK'], hint: 'a placed part gets its signals named, so they show in the Watch panel' },
   { id: 'pilot.undo', mode: 'pilot', group: 'Pilot mode', label: 'Undo', keys: ['ctrl+KeyZ'], match: 'logical' },
   { id: 'pilot.redo', mode: 'pilot', group: 'Pilot mode', label: 'Redo', keys: ['ctrl+shift+KeyZ', 'ctrl+KeyY'], match: 'logical' },
   { id: 'pilot.keys', mode: 'pilot', group: 'Pilot mode', label: 'Show or hide the key help', keys: ['KeyH'] },

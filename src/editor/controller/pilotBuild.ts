@@ -28,6 +28,9 @@ const M = defineMessages('pilotBuild', {
   moved: 'Moved {name}',
   cancelled: 'Move cancelled',
   nothingToEdit: 'Nothing to edit there',
+  wireOn: 'New parts get their signals named',
+  wireOff: 'New parts keep their signals unnamed',
+  wired: 'Placed {name}: {count} signals named, see the Watch panel',
 })
 
 /** what building reads and drives: the placement session and its helpers, plus the viewport it aims through */
@@ -172,15 +175,46 @@ export function pilotBuildInteract(ec: PilotBuildDeps): boolean {
   const preview = ec.placement.preview
   if (!preview || !ec.placement.session) return true
   const name = getPackage(preview.part.type === 'part' ? preview.part.packageId : '')?.name ?? ''
-  placePart(ec.placement, ec, 'part', preview)
+  const s = ec.store.getState()
+  const tags = s.pilotAutoWire ? autoWireParams(s.scene, preview.part) : {}
+  const count = Object.keys(tags).length
+  placePart(ec.placement, ec, 'part', count > 0 ? { ...preview, part: { ...preview.part, params: { ...preview.part.params, ...tags } } as PartInstance } : preview)
   ec.store.select(null)
-  ec.store.flashViewportHint(t(M.placed, { name }))
+  ec.store.flashViewportHint(count > 0 ? t(M.wired, { name, count }) : t(M.placed, { name }))
   return true
 }
 
 function nameOf(ec: PilotBuildDeps, id: string): string {
   const part = ec.store.getState().scene.parts.find((p) => p.id === id)
   return part?.type === 'part' ? (getPackage(part.packageId)?.name ?? part.id) : (part?.id ?? id)
+}
+
+/** A name safe for a program: letters, digits and underscores, not starting with a digit. */
+function identifier(text: string): string {
+  const id = text.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '')
+  return /^[A-Za-z]/.test(id) ? id : 'P_' + id
+}
+
+/**
+ * Name the tags of a part about to be placed, so its signals exist for the program and the Watch panel without a trip
+ * to the Inspector: `<Part>_<n>` for its main tag and `<Part>_<n>_<field>` for the others. A tag already bound is kept,
+ * and a name already used by another part is skipped by moving to the next number.
+ */
+export function autoWireParams(scene: SceneJSON, part: PartInstance): Record<string, string> {
+  if (part.type !== 'part') return {}
+  const pkg = getPackage(part.packageId)
+  const keys = Object.entries(pkg?.params ?? {}).filter(([k, d]) => d.type === 'tag' && !String(part.params[k] ?? ''))
+  if (!pkg || keys.length === 0) return {}
+  const used = new Set<string>()
+  for (const p of scene.parts) for (const v of Object.values(p.type === 'part' ? p.params : {})) if (typeof v === 'string') used.add(v)
+  const base = identifier(pkg.name)
+  const named = (n: number): Record<string, string> =>
+    Object.fromEntries(keys.map(([k]) => [k, k === 'tag' ? `${base}_${n}` : `${base}_${n}_${k.replace(/Tag$/, '')}`]))
+  for (let n = 1; n < 1000; n++) {
+    const names = named(n)
+    if (!Object.values(names).some((v) => used.has(v))) return names
+  }
+  return {}
 }
 
 /** The nearest part under the crosshair that can be edited: not locked (the building) and not already hidden. */
@@ -203,6 +237,10 @@ export function pilotBuildAction(ec: PilotBuildDeps & Pick<EditorController, 'vi
   switch (action) {
     case 'pilot.keys':
       store.togglePilotKeys()
+      return
+    case 'pilot.wire':
+      store.togglePilotAutoWire()
+      store.flashViewportHint(t(s.pilotAutoWire ? M.wireOff : M.wireOn))
       return
     case 'pilot.inventory':
       if (ec.readOnly) return void store.flashViewportHint(t(M.readOnly))

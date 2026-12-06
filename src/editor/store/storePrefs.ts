@@ -29,6 +29,18 @@ export const VSNAP_COLLISION_KEY = 'oip-web/vsnap-collision'
 export const PILOTKEYS_KEY = 'oip-web/pilot-keys'
 export const PILOTHOTBAR_KEY = 'oip-web/pilot-hotbar'
 
+export const PILOTWIRE_KEY = 'oip-web/pilot-wire'
+
+/** name the tags of a part placed from the walk: default ON */
+export function readPilotWire(): boolean {
+  if (typeof localStorage === 'undefined') return true
+  try {
+    return localStorage.getItem(PILOTWIRE_KEY) !== 'false'
+  } catch {
+    return true
+  }
+}
+
 export const HOTBAR_SLOTS = 9
 
 /** the translucent key help in pilot mode: default ON */

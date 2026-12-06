@@ -15,6 +15,7 @@ const M = defineMessages('pilotBuildHud', {
   wheel: 'Turn it in small steps',
   move: 'Move what you look at (or hold the click on it)',
   editPart: 'Edit its settings',
+  wire: 'Name new parts\' signals (on / off)',
   keyWheel: 'Wheel',
   remove: 'Remove what you look at',
   take: 'Take what you look at',
@@ -102,6 +103,7 @@ export function PilotKeys({ state }: { state: EditorState }) {
         {row(<Cap label={t(M.keyWheel)} code="" held={held} wide />, t(M.wheel), off)}
         {row(<Cap label="G" code="KeyG" held={held} />, t(M.move), off)}
         {row(<Cap label="T" code="KeyT" held={held} />, t(M.editPart), off)}
+        {row(<Cap label="K" code="KeyK" held={held} />, t(M.wire), off)}
         {row(<Cap label="X" code="KeyX" held={held} />, t(M.remove), off)}
         {row(<Cap label="V" code="KeyV" held={held} />, t(M.take), off)}
         {row(
