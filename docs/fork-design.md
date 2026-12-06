@@ -57,4 +57,12 @@ Keep this list current. A merge from upstream should be checked against it.
   cabinet's back plate or any near-vertical surface are seated back-first, flat on it, with their front facing out
   (`placement.ts` computePlacing, `surfaceAlignPose` with `spin`). On a floor they stand as usual. Holding Alt still does the
   explicit face snap for any part.
-- Not done yet: wiring from the walk.
+- **Naming signals:** a part placed from the walk gets its tags named (`<Part>_<n>`, `<Part>_<n>_<field>`) so its signals appear in the
+  Watch panel at once. **K** turns that on or off (`autoWireParams` in `pilotBuild.ts`). Joining signals to a program stays in the PLC panel.
+- Not done yet: a visual wiring tool from the walk.
+
+## Starter programs
+
+The PLC panel's action bar has a **Templates** button: five small complete programs (start/stop, conveyor that stops when backed up,
+traffic light, part counter, blinking lamp) with step-by-step comments. Adding one creates a PROGRAM with its instance on the default
+task (`program/templates.ts`, `components/plc/PlcTemplates.tsx`). Every template is compiled by a test.

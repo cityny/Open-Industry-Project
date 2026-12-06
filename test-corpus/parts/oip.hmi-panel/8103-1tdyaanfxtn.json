@@ -1,0 +1,456 @@
+{
+  "format": 6,
+  "id": "oip.hmi-panel",
+  "name": "HMI Panel",
+  "params": {
+    "title": {
+      "type": "string",
+      "default": "LINE 1",
+      "label": "Title",
+      "group": "Screen",
+      "desc": "The heading across the top of the screen."
+    },
+    "caption": {
+      "type": "string",
+      "default": "Count",
+      "label": "Readout 1 name",
+      "group": "Readouts",
+      "desc": "The name shown before the value on row 1. Leave empty to hide the row."
+    },
+    "unit": {
+      "type": "string",
+      "default": "",
+      "label": "Readout 1 unit",
+      "group": "Readouts",
+      "desc": "Shown after the value, such as pcs or %."
+    },
+    "valueTag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "DINT",
+      "default": "",
+      "label": "Readout 1 tag",
+      "group": "Comms",
+      "desc": "The tag whose number row 1 shows."
+    },
+    "caption2": {
+      "type": "string",
+      "default": "",
+      "label": "Readout 2 name",
+      "group": "Readouts",
+      "desc": "The name shown before the value on row 2. Leave empty to hide the row."
+    },
+    "unit2": {
+      "type": "string",
+      "default": "",
+      "label": "Readout 2 unit",
+      "group": "Readouts",
+      "desc": "Shown after the value, such as pcs or %."
+    },
+    "valueTag2": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "DINT",
+      "default": "",
+      "label": "Readout 2 tag",
+      "group": "Comms",
+      "desc": "The tag whose number row 2 shows."
+    },
+    "caption3": {
+      "type": "string",
+      "default": "",
+      "label": "Readout 3 name",
+      "group": "Readouts",
+      "desc": "The name shown before the value on row 3. Leave empty to hide the row."
+    },
+    "unit3": {
+      "type": "string",
+      "default": "",
+      "label": "Readout 3 unit",
+      "group": "Readouts",
+      "desc": "Shown after the value, such as pcs or %."
+    },
+    "valueTag3": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "DINT",
+      "default": "",
+      "label": "Readout 3 tag",
+      "group": "Comms",
+      "desc": "The tag whose number row 3 shows."
+    },
+    "caption4": {
+      "type": "string",
+      "default": "",
+      "label": "Readout 4 name",
+      "group": "Readouts",
+      "desc": "The name shown before the value on row 4. Leave empty to hide the row."
+    },
+    "unit4": {
+      "type": "string",
+      "default": "",
+      "label": "Readout 4 unit",
+      "group": "Readouts",
+      "desc": "Shown after the value, such as pcs or %."
+    },
+    "valueTag4": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "DINT",
+      "default": "",
+      "label": "Readout 4 tag",
+      "group": "Comms",
+      "desc": "The tag whose number row 4 shows."
+    },
+    "lamp1Text": {
+      "type": "string",
+      "default": "RUN",
+      "label": "Lamp 1 name",
+      "group": "Lamps",
+      "desc": "The label of the first status lamp."
+    },
+    "lamp1Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Lamp 1 tag",
+      "group": "Comms",
+      "desc": "The lamp lights while this tag is TRUE."
+    },
+    "lamp2Text": {
+      "type": "string",
+      "default": "READY",
+      "label": "Lamp 2 name",
+      "group": "Lamps",
+      "desc": "The label of the second status lamp."
+    },
+    "lamp2Tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Lamp 2 tag",
+      "group": "Comms",
+      "desc": "The lamp lights while this tag is TRUE."
+    },
+    "alarmTag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Alarm tag",
+      "group": "Comms",
+      "desc": "While TRUE the alarm lamp blinks red and the title reads ALARM."
+    },
+    "powerTag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Power tag (optional)",
+      "group": "Comms",
+      "desc": "When set, the screen is dark while this tag is FALSE."
+    }
+  },
+  "behavior": "// HMI Panel - an operator touch-panel: a bezel and a screen showing a title, up to four live readouts, two status\n// lamps and an alarm lamp, each bound to a tag, so the screen follows the program. It is the 3D stand-in for an\n// operator screen; a free-form screen editor is a later step. Generic shapes drawn for this project. This is the\n// part's source.\n\nconst ROWS = [1, 2, 3, 4]\n\nconst rowParams = {}\nROWS.forEach((n) => {\n  const first = n === 1\n  rowParams['caption' + (first ? '' : n)] = { type: 'string', default: first ? 'Count' : '', label: 'Readout ' + n + ' name', group: 'Readouts', desc: 'The name shown before the value on row ' + n + '. Leave empty to hide the row.' }\n  rowParams['unit' + (first ? '' : n)] = { type: 'string', default: '', label: 'Readout ' + n + ' unit', group: 'Readouts', desc: 'Shown after the value, such as pcs or %.' }\n  rowParams[first ? 'valueTag' : 'valueTag' + n] = { type: 'tag', dir: 'in', stType: 'DINT', default: '', label: 'Readout ' + n + ' tag', group: 'Comms', desc: 'The tag whose number row ' + n + ' shows.' }\n})\n\ndefinePart({\n  lamps: ['screen', 'lamp1', 'lamp2', 'alarm'],\n  params: {\n    title: { type: 'string', default: 'LINE 1', label: 'Title', group: 'Screen', desc: 'The heading across the top of the screen.' },\n    ...rowParams,\n    lamp1Text: { type: 'string', default: 'RUN', label: 'Lamp 1 name', group: 'Lamps', desc: 'The label of the first status lamp.' },\n    lamp1Tag: { type: 'tag', dir: 'in', stType: 'BOOL', default: '', label: 'Lamp 1 tag', group: 'Comms', desc: 'The lamp lights while this tag is TRUE.' },\n    lamp2Text: { type: 'string', default: 'READY', label: 'Lamp 2 name', group: 'Lamps', desc: 'The label of the second status lamp.' },\n    lamp2Tag: { type: 'tag', dir: 'in', stType: 'BOOL', default: '', label: 'Lamp 2 tag', group: 'Comms', desc: 'The lamp lights while this tag is TRUE.' },\n    alarmTag: { type: 'tag', dir: 'in', stType: 'BOOL', default: '', label: 'Alarm tag', group: 'Comms', desc: 'While TRUE the alarm lamp blinks red and the title reads ALARM.' },\n    powerTag: { type: 'tag', dir: 'in', stType: 'BOOL', default: '', label: 'Power tag (optional)', group: 'Comms', desc: 'When set, the screen is dark while this tag is FALSE.' },\n  },\n  step(ctx) {\n    const p = ctx.params\n    const read = (tag, fallback) => (tag && ctx.tagDriven(tag) ? ctx.readTag(tag) : fallback)\n    const on = read(p.powerTag, true)\n    ctx.lamps.screen = on\n    const alarm = on && read(p.alarmTag, false)\n    ctx.lamps.lamp1 = on && read(p.lamp1Tag, false)\n    ctx.lamps.lamp2 = on && read(p.lamp2Tag, false)\n    ctx.lamps.alarm = alarm && Math.floor(ctx.simTime * 2) % 2 === 0\n    if (!on) return\n    ctx.display('heading', alarm ? 'ALARM  ' + p.title : p.title)\n    ROWS.forEach((n) => {\n      const cap = n === 1 ? p.caption : p['caption' + n]\n      if (!cap) return\n      const tag = n === 1 ? p.valueTag : p['valueTag' + n]\n      const unit = n === 1 ? p.unit : p['unit' + n]\n      const v = tag ? Math.round(ctx.readNumber(tag)) : 0\n      ctx.display('row' + n, cap + ': ' + v + (unit ? ' ' + unit : ''))\n    })\n  },\n})\n",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "bezel",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.26,
+            0.19,
+            0.03
+          ]
+        },
+        "offset": [
+          0,
+          0.095,
+          0.015
+        ],
+        "color": [
+          0.0185,
+          0.0203,
+          0.0242
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "screen",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.23,
+            0.15,
+            0.002
+          ]
+        },
+        "offset": [
+          0,
+          0.095,
+          0.031
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.0123,
+              0.0782,
+              0.1946
+            ],
+            "offColor": [
+              0.003,
+              0.004,
+              0.006
+            ]
+          }
+        ]
+      },
+      {
+        "name": "heading",
+        "shape": {
+          "kind": "label",
+          "textFrom": "heading",
+          "size": [
+            0.2,
+            0.026
+          ]
+        },
+        "offset": [
+          0,
+          0.15,
+          0.0325
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "row1",
+        "shape": {
+          "kind": "label",
+          "textFrom": "row1",
+          "size": [
+            0.2,
+            0.022
+          ]
+        },
+        "offset": [
+          0,
+          0.122,
+          0.0325
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "row2",
+        "shape": {
+          "kind": "label",
+          "textFrom": "row2",
+          "size": [
+            0.2,
+            0.022
+          ]
+        },
+        "offset": [
+          0,
+          0.097,
+          0.0325
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "row3",
+        "shape": {
+          "kind": "label",
+          "textFrom": "row3",
+          "size": [
+            0.2,
+            0.022
+          ]
+        },
+        "offset": [
+          0,
+          0.072,
+          0.0325
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "row4",
+        "shape": {
+          "kind": "label",
+          "textFrom": "row4",
+          "size": [
+            0.2,
+            0.022
+          ]
+        },
+        "offset": [
+          0,
+          0.047,
+          0.0325
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "lamp1",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.012,
+            0.01,
+            0.004
+          ]
+        },
+        "offset": [
+          -0.09,
+          0.018,
+          0.0325
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.0356,
+              0.7454,
+              0.1441
+            ],
+            "offColor": [
+              0.0048,
+              0.0232,
+              0.0091
+            ]
+          }
+        ]
+      },
+      {
+        "name": "lamp1Label",
+        "shape": {
+          "kind": "label",
+          "textParam": "lamp1Text",
+          "size": [
+            0.045,
+            0.016
+          ]
+        },
+        "offset": [
+          -0.06,
+          0.018,
+          0.0325
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "lamp2",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.012,
+            0.01,
+            0.004
+          ]
+        },
+        "offset": [
+          0,
+          0.018,
+          0.0325
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.4342,
+              0.0144
+            ],
+            "offColor": [
+              0.0232,
+              0.0137,
+              0.0024
+            ]
+          }
+        ]
+      },
+      {
+        "name": "lamp2Label",
+        "shape": {
+          "kind": "label",
+          "textParam": "lamp2Text",
+          "size": [
+            0.045,
+            0.016
+          ]
+        },
+        "offset": [
+          0.03,
+          0.018,
+          0.0325
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "alarm",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.012,
+            0.01,
+            0.004
+          ]
+        },
+        "offset": [
+          0.08,
+          0.018,
+          0.0325
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.0437,
+              0.0296
+            ],
+            "offColor": [
+              0.0232,
+              0.0048,
+              0.004
+            ]
+          }
+        ]
+      },
+      {
+        "name": "shell",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.26,
+            0.19,
+            0.03
+          ]
+        },
+        "offset": [
+          0,
+          0.095,
+          0.015
+        ],
+        "hidden": true
+      }
+    ],
+    "joints": [],
+    "bounds": {
+      "length": 0.26,
+      "width": 0.03,
+      "top": 0.19
+    }
+  },
+  "category": "Panel",
+  "materials": [],
+  "sdk": {
+    "level": 23,
+    "of": "v2:5249:2bcsv5s92va"
+  }
+}

@@ -430,12 +430,20 @@ lamps [] animates=false
 class {}
 footprint {hx:0.1300,hz:0.0150,y0:0,y1:0.1900}
 plugs []
-params reserved=[] tags=[valueTag:in:DINT,powerTag:in:BOOL]
-lamps [screen] animates=false
+params reserved=[] tags=[valueTag:in:DINT,valueTag2:in:DINT,valueTag3:in:DINT,valueTag4:in:DINT,lamp1Tag:in:BOOL,lamp2Tag:in:BOOL,alarmTag:in:BOOL,powerTag:in:BOOL]
+lamps [alarm,lamp1,lamp2,screen] animates=false
   link bezel {shape:box}
   link screen {lamps:[screen],shape:box}
   link heading {shape:label}
-  link reading {shape:label}
+  link row1 {shape:label}
+  link row2 {shape:label}
+  link row3 {shape:label}
+  link row4 {shape:label}
+  link lamp1 {lamps:[lamp1],shape:box}
+  link lamp1Label {shape:label}
+  link lamp2 {lamps:[lamp2],shape:box}
+  link lamp2Label {shape:label}
+  link alarm {lamps:[alarm],shape:box}
   link shell {body:true,hidden:true,shape:box}
 
 ## oip.io-module (rig)

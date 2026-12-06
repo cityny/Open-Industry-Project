@@ -13,7 +13,7 @@ loop is shorter. GitHub Actions still runs the full set on every push, so this l
 | `node scripts/fork-probe.mjs e2e/probes/<probe>.mjs` | drives the dev server with a native headless browser; the probe script gets the page and prints JSON | about 90 s, mostly the page load in software GL |
 | `npm run thumbnails -- --stale` | pictures for new parts; needs port 5197 free | about 3 min |
 
-Node 22 and Playwright's Chromium are installed on the VPS. `node_modules` belongs to `debian` (Docker used to make it root-owned: if a Docker run is
+The thumbnail generator is the one slow native step (it can sit for 10+ minutes in software GL); if it stalls, run the Docker recipe in this repo's git history (a Playwright container, Node 24, vite started first, `gen-thumbnails.mjs` with `startVite` replaced) and chown the result back. Node 22 and Playwright's Chromium are installed on the VPS. `node_modules` belongs to `debian` (Docker used to make it root-owned: if a Docker run is
 ever used again, chown it back).
 
 ## Habits that keep changes short

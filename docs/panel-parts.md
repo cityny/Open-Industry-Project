@@ -11,7 +11,7 @@ The fork is educational, so a part's description may say what product family it 
 | PLC CPU | `oip.plc-cpu` | Controller body with RUN, STOP and ERROR lamps, lit from two tags. It does not run the program. |
 | I/O Module | `oip.io-module` | Eight channel lamps from one DINT bitmask tag. `firstBit` picks which eight bits. |
 | Pilot Light | `oip.pilot-light` | Panel indicator lamp from a BOOL tag. It can flash, and Use is a lamp test. |
-| HMI Panel | `oip.hmi-panel` | Bezel and screen with a title and one live value read from a tag. A full screen editor is a later step. |
+| HMI Panel | `oip.hmi-panel` | Bezel and screen with a title, up to four live readouts (name, tag, unit), two status lamps, a blinking alarm lamp and an optional power tag. A free-form screen editor is a later step. |
 | Circuit Breaker | `oip.circuit-breaker` | One-pole breaker. Use flips the lever; a tag reads closed; a trip tag from the program throws it open until it is switched on by hand. |
 | Contactor | `oip.contactor` | Coil tag pulls the armature in (short pull-in and drop-out delays) and lights the coil lamp; a contact tag reads closed. |
 | Power Supply 24 V | `oip.power-supply` | OK lamp and an output-OK tag; Use switches it, Fault drops the output. |
