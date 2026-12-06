@@ -1,0 +1,229 @@
+{
+  "format": 6,
+  "id": "oip.contactor",
+  "name": "Contactor",
+  "params": {
+    "text": {
+      "type": "string",
+      "default": "K1",
+      "label": "Name plate",
+      "group": "Face",
+      "desc": "The device tag printed on the front."
+    },
+    "coilTag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Coil tag",
+      "group": "Comms",
+      "desc": "The program sets this TRUE to energise the coil."
+    },
+    "tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Contact tag",
+      "group": "Comms",
+      "desc": "True while the main contact is closed."
+    }
+  },
+  "behavior": "// Contactor - a power relay with a coil and a main contact. The coil tag energises it: the armature pulls in, the\n// coil lamp lights, and the contact tag reads true. Drop-out has a short delay, like the real thing. Use holds it\n// in by hand when no program drives the coil, as a manual test.\n// Generic shapes drawn for this project (boxes, cylinders, labels); no maker's housing is copied.\n// This is the part's source. npm run build-parts writes behavior.ts and rig.json beside it.\n\nconst PULL_S = 0.04 // pull-in time\nconst DROP_S = 0.06 // drop-out time\nlet pulled = 0 // 0..1 armature position\nlet held = false\n\ndefinePart({\n  interactive: true,\n  lamps: ['coil'],\n  joints: ['armature'],\n  params: {\n    text: { type: 'string', default: 'K1', label: 'Name plate', group: 'Face', desc: 'The device tag printed on the front.' },\n    coilTag: { type: 'tag', dir: 'in', stType: 'BOOL', default: '', label: 'Coil tag', group: 'Comms', desc: 'The program sets this TRUE to energise the coil.' },\n    tag: { type: 'tag', dir: 'out', stType: 'BOOL', default: '', label: 'Contact tag', group: 'Comms', desc: 'True while the main contact is closed.' },\n  },\n  init() {\n    pulled = 0\n    held = false\n  },\n  step(ctx) {\n    if (ctx.used()) held = !held\n    const coil = ctx.params.coilTag && ctx.tagDriven(ctx.params.coilTag) ? ctx.readTag(ctx.params.coilTag) : held\n    const target = coil ? 1 : 0\n    const rate = ctx.dt / (coil ? PULL_S : DROP_S)\n    pulled = Math.abs(target - pulled) <= rate ? target : pulled + Math.sign(target - pulled) * rate\n    ctx.joints.armature = -0.006 * pulled\n    ctx.lamps.coil = coil\n    if (ctx.params.tag) ctx.writeTag(ctx.params.tag, pulled >= 1)\n  },\n})\n",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "body",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.045,
+            0.08,
+            0.07
+          ]
+        },
+        "offset": [
+          0,
+          0.04,
+          0.035
+        ],
+        "color": [
+          0.4851,
+          0.5029,
+          0.5271
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "top",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.037,
+            0.012,
+            0.012
+          ]
+        },
+        "offset": [
+          0,
+          0.086,
+          0.04
+        ],
+        "color": [
+          0.0185,
+          0.0203,
+          0.0242
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "bottom",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.037,
+            0.012,
+            0.012
+          ]
+        },
+        "offset": [
+          0,
+          -0.006,
+          0.04
+        ],
+        "color": [
+          0.0185,
+          0.0203,
+          0.0242
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "slide",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.04,
+          0.071
+        ]
+      },
+      {
+        "name": "armature",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.03,
+            0.022,
+            0.006
+          ]
+        },
+        "offset": [
+          0,
+          0,
+          0.003
+        ],
+        "color": [
+          0.4342,
+          0.4564,
+          0.491
+        ],
+        "collision": "none",
+        "parent": "slide"
+      },
+      {
+        "name": "coil",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.008,
+            0.008,
+            0.004
+          ]
+        },
+        "offset": [
+          0.014,
+          0.065,
+          0.0715
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.0356,
+              0.7454,
+              0.1441
+            ],
+            "offColor": [
+              0.0048,
+              0.0232,
+              0.0091
+            ]
+          }
+        ]
+      },
+      {
+        "name": "plate",
+        "shape": {
+          "kind": "label",
+          "textParam": "text",
+          "size": [
+            0.03,
+            0.012
+          ]
+        },
+        "offset": [
+          -0.004,
+          0.065,
+          0.0715
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "shell",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.045,
+            0.092,
+            0.07
+          ]
+        },
+        "offset": [
+          0,
+          0.04,
+          0.035
+        ],
+        "hidden": true
+      }
+    ],
+    "joints": [
+      {
+        "name": "armature",
+        "link": "slide",
+        "type": "prismatic",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "min": -0.006,
+        "max": 0
+      }
+    ],
+    "bounds": {
+      "length": 0.045,
+      "width": 0.07,
+      "top": 0.092
+    }
+  },
+  "category": "Panel",
+  "interactive": true,
+  "materials": [],
+  "sdk": {
+    "level": 23,
+    "of": "v2:3076:rs26v2oxm0"
+  }
+}

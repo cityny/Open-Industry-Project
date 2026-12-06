@@ -742,8 +742,8 @@
 }
 
 .pilot-pk-inv {
-  width: min(760px, 92vw);
-  max-height: 84vh;
+  width: min(760px, 92%);
+  max-height: calc(100% - 24px);
   display: flex;
   flex-direction: column;
   gap: 8px;

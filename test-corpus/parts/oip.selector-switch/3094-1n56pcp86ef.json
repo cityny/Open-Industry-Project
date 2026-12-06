@@ -1,0 +1,189 @@
+{
+  "format": 6,
+  "id": "oip.selector-switch",
+  "name": "Selector Switch",
+  "params": {
+    "positions": {
+      "type": "number",
+      "default": 3,
+      "min": 2,
+      "max": 3,
+      "step": 1,
+      "label": "Positions",
+      "desc": "Two or three positions."
+    },
+    "start": {
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 2,
+      "step": 1,
+      "label": "Start position",
+      "group": "Start state",
+      "desc": "The position at the start (0 is the first)."
+    },
+    "text": {
+      "type": "string",
+      "default": "H-O-A",
+      "label": "Face label",
+      "group": "Face",
+      "desc": "The legend above the knob."
+    },
+    "tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "INT",
+      "default": "",
+      "label": "Position tag",
+      "group": "Comms",
+      "desc": "The position number: 0, 1 or 2."
+    }
+  },
+  "behavior": "// Selector Switch - a panel knob with two or three positions (for example Hand - Off - Auto). Use turns it to the\n// next position; a tag publishes the position as an integer (0, 1, 2).\n// Generic shapes drawn for this project (boxes, cylinders, labels); no maker's housing is copied.\n// This is the part's source. npm run build-parts writes behavior.ts and rig.json beside it.\n\nlet pos = 0\n\ndefinePart({\n  interactive: true,\n  joints: ['spin'],\n  params: {\n    positions: { type: 'number', default: 3, min: 2, max: 3, step: 1, label: 'Positions', desc: 'Two or three positions.' },\n    start: { type: 'number', default: 0, min: 0, max: 2, step: 1, label: 'Start position', group: 'Start state', desc: 'The position at the start (0 is the first).' },\n    text: { type: 'string', default: 'H-O-A', label: 'Face label', group: 'Face', desc: 'The legend above the knob.' },\n    tag: { type: 'tag', dir: 'out', stType: 'INT', default: '', label: 'Position tag', group: 'Comms', desc: 'The position number: 0, 1 or 2.' },\n  },\n  init(ctx) {\n    pos = Math.min(Math.round(ctx.params.start), Math.round(ctx.params.positions) - 1)\n  },\n  step(ctx) {\n    const n = Math.round(ctx.params.positions)\n    if (ctx.used()) pos = (pos + 1) % n\n    // three positions sit at +45, 0 and -45 degrees; two at +30 and -30\n    ctx.joints.spin = n === 3 ? (1 - pos) * 0.785 : (0.5 - pos) * 1.05\n    if (ctx.params.tag) ctx.writeTag(ctx.params.tag, pos)\n  },\n})\n",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "station",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.07,
+            0.09,
+            0.03
+          ]
+        },
+        "offset": [
+          0,
+          0.045,
+          0.015
+        ],
+        "color": [
+          0.0185,
+          0.0203,
+          0.0242
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "spin",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.035,
+          0.03
+        ]
+      },
+      {
+        "name": "knob",
+        "parent": "spin",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.016,
+          "height": 0.022
+        },
+        "offset": [
+          0,
+          0,
+          0.011
+        ],
+        "rotation": [
+          1.5708,
+          0,
+          0
+        ],
+        "color": [
+          0.0075,
+          0.0086,
+          0.0103
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "pointer",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.004,
+            0.016,
+            0.004
+          ]
+        },
+        "offset": [
+          0,
+          0.008,
+          0.023
+        ],
+        "color": [
+          0.8879,
+          0.8879,
+          0.8879
+        ],
+        "collision": "none",
+        "parent": "spin"
+      },
+      {
+        "name": "legend",
+        "shape": {
+          "kind": "label",
+          "textParam": "text",
+          "size": [
+            0.06,
+            0.016
+          ]
+        },
+        "offset": [
+          0,
+          0.075,
+          0.0305
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "shell",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.07,
+            0.09,
+            0.03
+          ]
+        },
+        "offset": [
+          0,
+          0.045,
+          0.015
+        ],
+        "hidden": true
+      }
+    ],
+    "joints": [
+      {
+        "name": "spin",
+        "link": "spin",
+        "type": "revolute",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "min": -1,
+        "max": 1
+      }
+    ],
+    "bounds": {
+      "length": 0.07,
+      "width": 0.03,
+      "top": 0.09
+    }
+  },
+  "category": "Panel",
+  "interactive": true,
+  "materials": [],
+  "sdk": {
+    "level": 23,
+    "of": "v2:2525:16ylnmokicr"
+  }
+}

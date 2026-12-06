@@ -12,6 +12,11 @@ The fork is educational, so a part's description may say what product family it 
 | I/O Module | `oip.io-module` | Eight channel lamps from one DINT bitmask tag. `firstBit` picks which eight bits. |
 | Pilot Light | `oip.pilot-light` | Panel indicator lamp from a BOOL tag. It can flash, and Use is a lamp test. |
 | HMI Panel | `oip.hmi-panel` | Bezel and screen with a title and one live value read from a tag. A full screen editor is a later step. |
+| Circuit Breaker | `oip.circuit-breaker` | One-pole breaker. Use flips the lever; a tag reads closed; a trip tag from the program throws it open until it is switched on by hand. |
+| Contactor | `oip.contactor` | Coil tag pulls the armature in (short pull-in and drop-out delays) and lights the coil lamp; a contact tag reads closed. |
+| Power Supply 24 V | `oip.power-supply` | OK lamp and an output-OK tag; Use switches it, Fault drops the output. |
+| Selector Switch | `oip.selector-switch` | Two or three positions, Use turns it, an INT tag publishes the position. |
+| Motor Drive | `oip.motor-drive` | Run, speed (Hz) and fault tags; the output frequency ramps and shows on its display; running and frequency tags go back to the program. It does not turn a motor by itself. |
 
 Sources are in `examples/parts/<dir>/part.js` with shared helpers in `examples/parts/_shared/panelGear.js`. After editing one, run
 `npm run build-parts -- <dir>`, then `npm run parts:record` (it needs a browser for the catalog pictures). Adding parts changes the

@@ -1,0 +1,183 @@
+{
+  "format": 6,
+  "id": "oip.circuit-breaker",
+  "name": "Circuit Breaker",
+  "params": {
+    "startOn": {
+      "type": "boolean",
+      "default": true,
+      "label": "Starts on",
+      "group": "Start state",
+      "desc": "The breaker starts closed."
+    },
+    "text": {
+      "type": "string",
+      "default": "C16",
+      "label": "Rating plate",
+      "group": "Face",
+      "desc": "The label on the front, such as C16."
+    },
+    "tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Closed tag",
+      "group": "Comms",
+      "desc": "True while the breaker is on."
+    },
+    "tripTag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Trip tag",
+      "group": "Comms",
+      "desc": "The program sets this TRUE to throw the breaker open."
+    }
+  },
+  "behavior": "// Circuit Breaker - a one-pole miniature breaker on a DIN rail. Use flips the lever; a tag publishes whether it is\n// closed (on). A trip tag from the program throws it open and it stays open until it is switched on again by hand,\n// as a real breaker does.\n// Generic shapes drawn for this project (boxes, cylinders, labels); no maker's housing is copied.\n// This is the part's source. npm run build-parts writes behavior.ts and rig.json beside it.\n\nconst ON = -0.35 // lever angle when on, radians\nlet closed = true\n\ndefinePart({\n  interactive: true,\n  joints: ['lever'],\n  params: {\n    startOn: { type: 'boolean', default: true, label: 'Starts on', group: 'Start state', desc: 'The breaker starts closed.' },\n    text: { type: 'string', default: 'C16', label: 'Rating plate', group: 'Face', desc: 'The label on the front, such as C16.' },\n    tag: { type: 'tag', dir: 'out', stType: 'BOOL', default: '', label: 'Closed tag', group: 'Comms', desc: 'True while the breaker is on.' },\n    tripTag: { type: 'tag', dir: 'in', stType: 'BOOL', default: '', label: 'Trip tag', group: 'Comms', desc: 'The program sets this TRUE to throw the breaker open.' },\n  },\n  init(ctx) {\n    closed = !!ctx.params.startOn\n  },\n  step(ctx) {\n    if (ctx.used()) closed = !closed\n    const trip = ctx.params.tripTag && ctx.tagDriven(ctx.params.tripTag) ? ctx.readTag(ctx.params.tripTag) : false\n    if (trip) closed = false\n    ctx.joints.lever = closed ? ON : -ON\n    if (ctx.params.tag) ctx.writeTag(ctx.params.tag, closed)\n  },\n})\n",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "body",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.018,
+            0.09,
+            0.06
+          ]
+        },
+        "offset": [
+          0,
+          0.045,
+          0.03
+        ],
+        "color": [
+          0.4851,
+          0.5029,
+          0.5271
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "front",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.014,
+            0.05,
+            0.004
+          ]
+        },
+        "offset": [
+          0,
+          0.045,
+          0.062
+        ],
+        "color": [
+          0.0185,
+          0.0203,
+          0.0242
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "pivot",
+        "shape": {
+          "kind": "frame"
+        },
+        "offset": [
+          0,
+          0.045,
+          0.064
+        ]
+      },
+      {
+        "name": "lever",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.008,
+            0.026,
+            0.008
+          ]
+        },
+        "offset": [
+          0,
+          0,
+          0.004
+        ],
+        "color": [
+          0.807,
+          0.807,
+          0.807
+        ],
+        "collision": "none",
+        "parent": "pivot"
+      },
+      {
+        "name": "plate",
+        "shape": {
+          "kind": "label",
+          "textParam": "text",
+          "size": [
+            0.014,
+            0.012
+          ]
+        },
+        "offset": [
+          0,
+          0.078,
+          0.0645
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "shell",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.018,
+            0.09,
+            0.06
+          ]
+        },
+        "offset": [
+          0,
+          0.045,
+          0.03
+        ],
+        "hidden": true
+      }
+    ],
+    "joints": [
+      {
+        "name": "lever",
+        "link": "pivot",
+        "type": "revolute",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "min": -0.6,
+        "max": 0.6
+      }
+    ],
+    "bounds": {
+      "length": 0.018,
+      "width": 0.06,
+      "top": 0.09
+    }
+  },
+  "category": "Panel",
+  "interactive": true,
+  "materials": [],
+  "sdk": {
+    "level": 23,
+    "of": "v2:2559:1fgenrp3f69"
+  }
+}

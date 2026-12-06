@@ -1,0 +1,274 @@
+{
+  "format": 6,
+  "id": "oip.motor-drive",
+  "name": "Motor Drive",
+  "params": {
+    "maxHz": {
+      "type": "number",
+      "default": 50,
+      "min": 10,
+      "max": 120,
+      "step": 1,
+      "label": "Maximum (Hz)",
+      "desc": "The highest output frequency."
+    },
+    "rampS": {
+      "type": "number",
+      "default": 2,
+      "min": 0.1,
+      "max": 30,
+      "step": 0.1,
+      "label": "Ramp time (s)",
+      "desc": "Seconds to go from stopped to the maximum."
+    },
+    "text": {
+      "type": "string",
+      "default": "DRIVE",
+      "label": "Name plate",
+      "group": "Face",
+      "desc": "The label on the front."
+    },
+    "runTag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Run tag",
+      "group": "Comms",
+      "desc": "The program sets this TRUE to run."
+    },
+    "speedTag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "REAL",
+      "default": "",
+      "label": "Speed tag (Hz)",
+      "group": "Comms",
+      "desc": "The target frequency in Hz."
+    },
+    "faultTag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Fault tag",
+      "group": "Comms",
+      "desc": "TRUE trips the drive: output drops to zero and the fault lamp lights."
+    },
+    "tag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "BOOL",
+      "default": "",
+      "label": "Running tag",
+      "group": "Comms",
+      "desc": "True while the output frequency is above zero."
+    },
+    "freqTag": {
+      "type": "tag",
+      "dir": "out",
+      "stType": "REAL",
+      "default": "",
+      "label": "Output frequency tag (Hz)",
+      "group": "Comms",
+      "desc": "The present output frequency."
+    }
+  },
+  "behavior": "// Motor Drive - a frequency inverter with a small display. A run tag starts it and a speed tag sets the target\n// frequency (Hz); the output frequency ramps toward it, and the display shows it. A fault tag trips it. A tag\n// publishes the running state. It does not turn a motor by itself: wire its tags to the conveyor's speed.\n// Generic shapes drawn for this project (boxes, cylinders, labels); no maker's housing is copied.\n// This is the part's source. npm run build-parts writes behavior.ts and rig.json beside it.\n\nlet freq = 0\n\ndefinePart({\n  lamps: ['run', 'fault'],\n  params: {\n    maxHz: { type: 'number', default: 50, min: 10, max: 120, step: 1, label: 'Maximum (Hz)', desc: 'The highest output frequency.' },\n    rampS: { type: 'number', default: 2, min: 0.1, max: 30, step: 0.1, label: 'Ramp time (s)', desc: 'Seconds to go from stopped to the maximum.' },\n    text: { type: 'string', default: 'DRIVE', label: 'Name plate', group: 'Face', desc: 'The label on the front.' },\n    runTag: { type: 'tag', dir: 'in', stType: 'BOOL', default: '', label: 'Run tag', group: 'Comms', desc: 'The program sets this TRUE to run.' },\n    speedTag: { type: 'tag', dir: 'in', stType: 'REAL', default: '', label: 'Speed tag (Hz)', group: 'Comms', desc: 'The target frequency in Hz.' },\n    faultTag: { type: 'tag', dir: 'in', stType: 'BOOL', default: '', label: 'Fault tag', group: 'Comms', desc: 'TRUE trips the drive: output drops to zero and the fault lamp lights.' },\n    tag: { type: 'tag', dir: 'out', stType: 'BOOL', default: '', label: 'Running tag', group: 'Comms', desc: 'True while the output frequency is above zero.' },\n    freqTag: { type: 'tag', dir: 'out', stType: 'REAL', default: '', label: 'Output frequency tag (Hz)', group: 'Comms', desc: 'The present output frequency.' },\n  },\n  init() {\n    freq = 0\n  },\n  step(ctx) {\n    const bad = ctx.params.faultTag && ctx.tagDriven(ctx.params.faultTag) ? ctx.readTag(ctx.params.faultTag) : false\n    const run = ctx.params.runTag && ctx.tagDriven(ctx.params.runTag) ? ctx.readTag(ctx.params.runTag) : false\n    const target = ctx.params.speedTag && ctx.tagDriven(ctx.params.speedTag) ? ctx.readNumber(ctx.params.speedTag) : ctx.params.maxHz\n    const want = bad || !run ? 0 : Math.min(ctx.params.maxHz, Math.max(0, target))\n    const step = (ctx.params.maxHz / ctx.params.rampS) * ctx.dt\n    freq = bad ? 0 : Math.abs(want - freq) <= step ? want : freq + Math.sign(want - freq) * step\n    ctx.lamps.run = freq > 0\n    ctx.lamps.fault = bad\n    ctx.display('freq', freq.toFixed(1) + ' Hz')\n    if (ctx.params.tag) ctx.writeTag(ctx.params.tag, freq > 0)\n    if (ctx.params.freqTag) ctx.writeNumber(ctx.params.freqTag, freq)\n  },\n})\n",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "body",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.1,
+            0.2,
+            0.12
+          ]
+        },
+        "offset": [
+          0,
+          0.1,
+          0.06
+        ],
+        "color": [
+          0.4851,
+          0.5029,
+          0.5271
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "front",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.09,
+            0.19,
+            0.004
+          ]
+        },
+        "offset": [
+          0,
+          0.1,
+          0.122
+        ],
+        "color": [
+          0.0185,
+          0.0203,
+          0.0242
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "readout",
+        "shape": {
+          "kind": "label",
+          "textFrom": "freq",
+          "size": [
+            0.07,
+            0.025
+          ]
+        },
+        "offset": [
+          0,
+          0.16,
+          0.1245
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "plate",
+        "shape": {
+          "kind": "label",
+          "textParam": "text",
+          "size": [
+            0.07,
+            0.02
+          ]
+        },
+        "offset": [
+          0,
+          0.185,
+          0.1245
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "run",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.014,
+            0.01,
+            0.004
+          ]
+        },
+        "offset": [
+          -0.02,
+          0.12,
+          0.1245
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.0356,
+              0.7454,
+              0.1441
+            ],
+            "offColor": [
+              0.0048,
+              0.0232,
+              0.0091
+            ]
+          }
+        ]
+      },
+      {
+        "name": "fault",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.014,
+            0.01,
+            0.004
+          ]
+        },
+        "offset": [
+          0.02,
+          0.12,
+          0.1245
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.0437,
+              0.0296
+            ],
+            "offColor": [
+              0.0232,
+              0.0048,
+              0.004
+            ]
+          }
+        ]
+      },
+      {
+        "name": "terminals",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.08,
+            0.016,
+            0.012
+          ]
+        },
+        "offset": [
+          0,
+          0.015,
+          0.124
+        ],
+        "color": [
+          0.0284,
+          0.0331,
+          0.0395
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "shell",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.1,
+            0.2,
+            0.12
+          ]
+        },
+        "offset": [
+          0,
+          0.1,
+          0.06
+        ],
+        "hidden": true
+      }
+    ],
+    "joints": [],
+    "bounds": {
+      "length": 0.1,
+      "width": 0.12,
+      "top": 0.2
+    }
+  },
+  "category": "Panel",
+  "materials": [],
+  "sdk": {
+    "level": 23,
+    "of": "v2:4062:scp4kwqrs9"
+  }
+}

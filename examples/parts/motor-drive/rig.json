@@ -1,0 +1,196 @@
+{
+  "id": "oip.motor-drive",
+  "name": "Motor Drive",
+  "category": "Panel",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "body",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.1,
+            0.2,
+            0.12
+          ]
+        },
+        "offset": [
+          0,
+          0.1,
+          0.06
+        ],
+        "color": [
+          0.4851,
+          0.5029,
+          0.5271
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "front",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.09,
+            0.19,
+            0.004
+          ]
+        },
+        "offset": [
+          0,
+          0.1,
+          0.122
+        ],
+        "color": [
+          0.0185,
+          0.0203,
+          0.0242
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "readout",
+        "shape": {
+          "kind": "label",
+          "textFrom": "freq",
+          "size": [
+            0.07,
+            0.025
+          ]
+        },
+        "offset": [
+          0,
+          0.16,
+          0.1245
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "plate",
+        "shape": {
+          "kind": "label",
+          "textParam": "text",
+          "size": [
+            0.07,
+            0.02
+          ]
+        },
+        "offset": [
+          0,
+          0.185,
+          0.1245
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "run",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.014,
+            0.01,
+            0.004
+          ]
+        },
+        "offset": [
+          -0.02,
+          0.12,
+          0.1245
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.0356,
+              0.7454,
+              0.1441
+            ],
+            "offColor": [
+              0.0048,
+              0.0232,
+              0.0091
+            ]
+          }
+        ]
+      },
+      {
+        "name": "fault",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.014,
+            0.01,
+            0.004
+          ]
+        },
+        "offset": [
+          0.02,
+          0.12,
+          0.1245
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              1,
+              0.0437,
+              0.0296
+            ],
+            "offColor": [
+              0.0232,
+              0.0048,
+              0.004
+            ]
+          }
+        ]
+      },
+      {
+        "name": "terminals",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.08,
+            0.016,
+            0.012
+          ]
+        },
+        "offset": [
+          0,
+          0.015,
+          0.124
+        ],
+        "color": [
+          0.0284,
+          0.0331,
+          0.0395
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "shell",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.1,
+            0.2,
+            0.12
+          ]
+        },
+        "offset": [
+          0,
+          0.1,
+          0.06
+        ],
+        "hidden": true
+      }
+    ],
+    "joints": [],
+    "bounds": {
+      "length": 0.1,
+      "width": 0.12,
+      "top": 0.2
+    }
+  },
+  "materials": []
+}

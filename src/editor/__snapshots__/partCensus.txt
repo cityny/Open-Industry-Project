@@ -104,6 +104,19 @@ lamps [] animates=true
   drawn[1] {doubleSided:true,material:support,rides:chainBank}
   drawn[2] {doubleSided:true,material:chain,rides:chainBank,scrolls:true}
 
+## oip.circuit-breaker (rig)
+class {}
+footprint {hx:0.0090,hz:0.0300,y0:0,y1:0.0900}
+plugs []
+params reserved=[] tags=[tag:out:BOOL,tripTag:in:BOOL]
+lamps [] animates=false
+  link body {shape:box}
+  link front {shape:box}
+  link pivot {shape:frame}
+  link lever {shape:box}
+  link plate {shape:label}
+  link shell {body:true,hidden:true,shape:box}
+
 ## oip.color-sensor (rig)
 class {}
 footprint {hx:0.0225,hz:0.0365,y0:0,y1:0.1600}
@@ -117,6 +130,21 @@ lamps [led] animates=false
   drawn[2] {doubleSided:true,material:black}
   drawn[3] {doubleSided:true,material:pot}
   drawn[4] {doubleSided:true,material:steel}
+
+## oip.contactor (rig)
+class {}
+footprint {hx:0.0225,hz:0.0350,y0:0,y1:0.0920}
+plugs []
+params reserved=[] tags=[coilTag:in:BOOL,tag:out:BOOL]
+lamps [coil] animates=false
+  link body {shape:box}
+  link top {shape:box}
+  link bottom {shape:box}
+  link slide {shape:frame}
+  link armature {shape:box}
+  link coil {lamps:[coil],shape:box}
+  link plate {shape:label}
+  link shell {body:true,hidden:true,shape:box}
 
 ## oip.control-cabinet (rig)
 class {}
@@ -464,6 +492,21 @@ lamps [muting,ossd,stop] animates=false
   drawn[5] {lamp:stop,material:lens}
   drawn[6] {lamp:muting,material:lens}
 
+## oip.motor-drive (rig)
+class {}
+footprint {hx:0.0500,hz:0.0600,y0:0,y1:0.2000}
+plugs []
+params reserved=[] tags=[runTag:in:BOOL,speedTag:in:REAL,faultTag:in:BOOL,tag:out:BOOL,freqTag:out:REAL]
+lamps [fault,run] animates=false
+  link body {shape:box}
+  link front {shape:box}
+  link readout {shape:label}
+  link plate {shape:label}
+  link run {lamps:[run],shape:box}
+  link fault {lamps:[fault],shape:box}
+  link terminals {shape:box}
+  link shell {body:true,hidden:true,shape:box}
+
 ## oip.pallet (cargo)
 class {}
 footprint {hx:0.6100,hz:0.5100,y0:-0.0675,y1:0.0675}
@@ -583,6 +626,19 @@ lamps [error,run,stop] animates=false
   link plate {shape:label}
   link shell {body:true,hidden:true,shape:box}
 
+## oip.power-supply (rig)
+class {}
+footprint {hx:0.0450,hz:0.0350,y0:0,y1:0.0900}
+plugs []
+params reserved=[] tags=[tag:out:BOOL]
+lamps [ok] animates=false
+  link body {shape:box}
+  link front {shape:box}
+  link ok {lamps:[ok],shape:box}
+  link plate {shape:label}
+  link terminals {shape:box}
+  link shell {body:true,hidden:true,shape:box}
+
 ## oip.push-button (rig)
 class {}
 footprint {hx:0.0450,hz:0.0300,y0:0,y1:0.0900}
@@ -653,6 +709,19 @@ lamps [] animates=false
   drawn[1] {material:meshMetal}
   drawn[2] {material:meshMetal,rides:hinge}
   drawn[3] {material:handleMetal,rides:hinge}
+
+## oip.selector-switch (rig)
+class {}
+footprint {hx:0.0350,hz:0.0150,y0:0,y1:0.0900}
+plugs []
+params reserved=[] tags=[tag:out:INT]
+lamps [] animates=false
+  link station {shape:box}
+  link spin {shape:frame}
+  link knob {shape:cylinder}
+  link pointer {shape:box}
+  link legend {shape:label}
+  link shell {body:true,hidden:true,shape:box}
 
 ## oip.shape (function)
 class {}
