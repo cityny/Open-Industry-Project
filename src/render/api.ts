@@ -213,6 +213,8 @@ export interface PilotHandlers {
   onExit: () => void
   /** the user pressed interact (E / F / click) - pick up or drop carried cargo */
   onInteract: () => void
+  /** a build key was pressed (B, Tab, R, X, V, Ctrl+Z, 1-9 ...), by its keymap action id */
+  onAction?: (action: string) => void
 }
 
 /**
@@ -700,6 +702,8 @@ export interface IRenderView {
   // gravity/jump, pointer-lock mouse-look, and raycast world collision.
   /** enter/leave pilot mode; handlers route in-viewport exit/interact back to the editor */
   setPilotActive(active: boolean, handlers?: PilotHandlers): void
+  /** the pilot's inventory is open: release the pointer to click it, take it back when it closes */
+  setPilotMenu(open: boolean): void
   /** carriable cargo centred in the pilot crosshair and within reach, or null */
   pilotLookBox(): BoxPick | null
   /** placed part ids under the pilot crosshair within reach, nearest first (interact candidates) */

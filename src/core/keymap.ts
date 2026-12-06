@@ -126,7 +126,7 @@ export const KEY_BINDINGS = [
   // --- placement & snapping ------------------------------------------------
   { id: 'snap.grid', mode: 'editor', group: 'Snapping', label: 'Grid snap', keys: ['KeyY'] },
   { id: 'snap.live', mode: 'editor', group: 'Snapping', label: 'Part snap', keys: ['KeyN'], hint: 'declared mates: conveyor ends, device mounts' },
-  { id: 'snap.face', mode: 'editor', group: 'Snapping', label: 'Face snap', keys: ['shift+KeyN'], hint: 'flush a box onto a neighbour face' },
+  { id: 'snap.face', mode: 'editor', group: 'Snapping', label: 'Magnet (face snap)', keys: ['shift+KeyN'], hint: 'any part is drawn flush against a neighbour face when it comes close' },
   { id: 'snap.vertex', mode: 'editor', group: 'Snapping', label: 'Vertex snap', keys: ['KeyB'], hint: 'hold; drag a corner onto another part' },
   { id: 'place.floor', mode: 'editor', group: 'Snapping', label: 'Drop to floor', keys: ['PageDown'] },
   { id: 'place.reposition', mode: 'editor', group: 'Snapping', label: 'Reposition on surfaces', keys: ['shift+KeyG'], hint: 'then Alt aligns to the face, X/Y/Z pick the axis' },
@@ -217,6 +217,24 @@ export const KEY_BINDINGS = [
   { id: 'pilot.right', mode: 'pilot', group: 'Pilot mode', label: 'Strafe right', keys: ['KeyD'], anyModifiers: true },
   { id: 'pilot.interact', mode: 'pilot', group: 'Pilot mode', label: 'Use / pick up', keys: ['KeyE', 'KeyF'], anyModifiers: true },
   { id: 'pilot.exit', mode: 'pilot', group: 'Pilot mode', label: 'Leave pilot mode', keys: ['Escape', 'KeyP'] },
+  // Build from the walk (fork): docs/fork-design.md
+  { id: 'pilot.build', mode: 'pilot', group: 'Pilot mode', label: 'Build mode', keys: ['KeyB'], hint: 'on: the held part is placed with E or a click' },
+  { id: 'pilot.inventory', mode: 'pilot', group: 'Pilot mode', label: 'Inventory', keys: ['Tab'], hint: 'pick the part to build with' },
+  { id: 'pilot.rotate', mode: 'pilot', group: 'Pilot mode', label: 'Turn the held part', keys: ['KeyR'] },
+  { id: 'pilot.remove', mode: 'pilot', group: 'Pilot mode', label: 'Remove the part you look at', keys: ['KeyX'] },
+  { id: 'pilot.pick', mode: 'pilot', group: 'Pilot mode', label: 'Take the part you look at', keys: ['KeyV'], hint: 'puts its kind in your hand' },
+  { id: 'pilot.undo', mode: 'pilot', group: 'Pilot mode', label: 'Undo', keys: ['ctrl+KeyZ'], match: 'logical' },
+  { id: 'pilot.redo', mode: 'pilot', group: 'Pilot mode', label: 'Redo', keys: ['ctrl+shift+KeyZ', 'ctrl+KeyY'], match: 'logical' },
+  { id: 'pilot.keys', mode: 'pilot', group: 'Pilot mode', label: 'Show or hide the key help', keys: ['KeyH'] },
+  { id: 'pilot.slot1', mode: 'pilot', group: 'Pilot mode', label: 'Inventory slot 1', keys: ['Digit1'] },
+  { id: 'pilot.slot2', mode: 'pilot', group: 'Pilot mode', label: 'Inventory slot 2', keys: ['Digit2'] },
+  { id: 'pilot.slot3', mode: 'pilot', group: 'Pilot mode', label: 'Inventory slot 3', keys: ['Digit3'] },
+  { id: 'pilot.slot4', mode: 'pilot', group: 'Pilot mode', label: 'Inventory slot 4', keys: ['Digit4'] },
+  { id: 'pilot.slot5', mode: 'pilot', group: 'Pilot mode', label: 'Inventory slot 5', keys: ['Digit5'] },
+  { id: 'pilot.slot6', mode: 'pilot', group: 'Pilot mode', label: 'Inventory slot 6', keys: ['Digit6'] },
+  { id: 'pilot.slot7', mode: 'pilot', group: 'Pilot mode', label: 'Inventory slot 7', keys: ['Digit7'] },
+  { id: 'pilot.slot8', mode: 'pilot', group: 'Pilot mode', label: 'Inventory slot 8', keys: ['Digit8'] },
+  { id: 'pilot.slot9', mode: 'pilot', group: 'Pilot mode', label: 'Inventory slot 9', keys: ['Digit9'] },
 ] as const satisfies readonly KeyBinding[]
 
 export type KeyActionId = (typeof KEY_BINDINGS)[number]['id']

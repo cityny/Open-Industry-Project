@@ -33,6 +33,7 @@ import type { EditorState, EditorStore, LiveCargoPose, ToolMode, TransformSpace 
 import * as dragOps from './controller/drag'
 import type { Drag } from './controller/drag'
 import * as pilotOps from './controller/pilot'
+import * as pilotBuildOps from './controller/pilotBuild'
 import * as placementOps from './controller/placement'
 import * as setpointOps from './controller/setpoints'
 import type { LiveSetpoints } from './controller/setpoints'
@@ -119,6 +120,7 @@ export class EditorController {
   // internal - for controller/ modules
   vsnap: { source: Vector3 | null } | null = null
   private prevMode: EditorState['mode']
+  private prevPilotInventory = false
   private prevRunning: boolean
   private prevScene: SceneJSON
   // store.sceneLoads at the last store change: a move is a wholesale scene load (the swap cover's cue)
@@ -1416,8 +1418,9 @@ export class EditorController {
       }
     }
     if (this.prevMode !== 'pilot' && s.mode === 'pilot') {
-      this.view.setPilotActive(true, { onExit: this.pilotExit, onInteract: this.pilotInteract })
+      this.view.setPilotActive(true, { onExit: this.pilotExit, onInteract: this.pilotInteract, onAction: this.pilotAction })
     } else if (this.prevMode === 'pilot' && s.mode !== 'pilot') {
+      pilotBuildOps.stopPilotBuild(this)
       pilotOps.dropCarried(this.pilot, this)
       pilotOps.releaseFlex(this.pilot, this) // the store dropped the walk's flex shapes in the same change
       this.sim.setPilotBody(null) // remove the push capsule (no-op if the sim isn't running)
@@ -1427,6 +1430,10 @@ export class EditorController {
       // dropped by the store in the same change.)
     }
     this.prevMode = s.mode
+    if (this.prevPilotInventory !== s.pilotInventory) {
+      this.prevPilotInventory = s.pilotInventory
+      this.view.setPilotMenu(s.pilotInventory)
+    }
     // tool / Use-Trackball / space all change which handle (or the interior trackball
     // ball) sits under the cursor without the pointer moving, so re-evaluate the hover
     // highlight after the gizmo rebuilds below instead of waiting for the next mouse move.
@@ -1769,7 +1776,12 @@ export class EditorController {
    * carriable cargo under the crosshair wins first, otherwise toggle the
    * hand-operable part there (push button, safety gate, interactive custom part).
    */
-  private pilotInteract = (): void => pilotOps.pilotInteract(this.pilot, this)
+  private pilotInteract = (): void => {
+    if (!pilotBuildOps.pilotBuildInteract(this)) pilotOps.pilotInteract(this.pilot, this)
+  }
+
+  /** a build key from the walk (B, Tab, R, X, V, Ctrl+Z, 1-9: controller/pilotBuild.ts) */
+  private pilotAction = (action: string): void => pilotBuildOps.pilotBuildAction(this, action)
 
   /**
    * "Use" (C) for the current selection: operates the device and never edits the scene. Running, the press
@@ -1795,6 +1807,7 @@ export class EditorController {
   tick(dt: number): void {
     const s = this.store.getState()
     pilotOps.updatePilotPrompt(this.pilot, this)
+    pilotBuildOps.pilotBuildTick(this)
     this.tickUseSessions(dt) // devices a stopped Use is operating (zero cost when there are none)
     // keep the "Following X" viewport badge in sync with the camera's actual follow state - the
     // view can drop follow on its own (freelook/pilot/lost target), so poll rather than push

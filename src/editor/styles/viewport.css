@@ -590,3 +590,265 @@
   }
 }
 
+
+/* Pilot build help: translucent key caps over the walk, the hand slots, and the inventory (docs/fork-design.md) */
+.pilot-pk-move,
+.pilot-pk-list,
+.pilot-pk-hotbar {
+  position: absolute;
+  color: #fff;
+  font-size: 12px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+.pilot-pk-move {
+  left: 20px;
+  bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.pilot-pk-move-row {
+  display: flex;
+  gap: 4px;
+}
+
+.pilot-pk-list {
+  right: 20px;
+  bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+}
+
+.pilot-pk-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pilot-pk-row.dim {
+  opacity: 0.45;
+}
+
+.pilot-pk-caps {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.pilot-pk-text {
+  min-width: 0;
+  opacity: 0.9;
+}
+
+.pilot-pk-cap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 5px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  transition: background 0.08s, transform 0.08s;
+}
+
+.pilot-pk-cap.wide {
+  min-width: 38px;
+}
+
+.pilot-pk-cap.down {
+  background: rgba(255, 255, 255, 0.45);
+  transform: translateY(1px);
+}
+
+.pilot-pk-hotbar {
+  left: 50%;
+  bottom: 48px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+}
+
+.pilot-pk-slot {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.pilot-pk-slot.held {
+  border-color: #ffd54a;
+  box-shadow: 0 0 0 1px #ffd54a;
+}
+
+.pilot-pk-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pilot-pk-slot-n {
+  position: absolute;
+  left: 3px;
+  top: 1px;
+  z-index: 1;
+  font-size: 10px;
+  opacity: 0.85;
+}
+
+.pilot-pk-slot-btn {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.pilot-pk-slot-x {
+  position: absolute;
+  right: 1px;
+  top: 0;
+  z-index: 2;
+  padding: 0 4px;
+  background: rgba(0, 0, 0, 0.6);
+  border: none;
+  border-radius: 3px;
+  color: #fff;
+  cursor: pointer;
+}
+
+.pilot-pk-inv-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+}
+
+.pilot-pk-inv {
+  width: min(760px, 92vw);
+  max-height: 84vh;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  background: rgba(24, 27, 31, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  color: #fff;
+}
+
+.pilot-pk-inv-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pilot-pk-inv-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 16px;
+}
+
+.pilot-pk-inv-btn {
+  padding: 4px 10px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+  color: #fff;
+  cursor: pointer;
+}
+
+.pilot-pk-inv-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.pilot-pk-inv-hint {
+  margin: 0;
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.pilot-pk-inv-search {
+  padding: 6px 8px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+  color: #fff;
+}
+
+.pilot-pk-inv-slots {
+  display: flex;
+  gap: 4px;
+}
+
+.pilot-pk-inv-list {
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.pilot-pk-inv-list h3 {
+  margin: 8px 0 4px;
+  font-size: 12px;
+  opacity: 0.7;
+  text-transform: uppercase;
+}
+
+.pilot-pk-inv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 6px;
+}
+
+.pilot-pk-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  color: #fff;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.pilot-pk-card:hover,
+.pilot-pk-card.held {
+  border-color: #ffd54a;
+}
+
+.pilot-pk-card img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
+.pilot-pk-inv-empty {
+  opacity: 0.7;
+}
+
+@media (pointer: coarse) {
+  .pilot-pk-move,
+  .pilot-pk-list {
+    display: none;
+  }
+}

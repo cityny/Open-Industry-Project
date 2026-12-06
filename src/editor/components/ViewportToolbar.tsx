@@ -29,7 +29,7 @@ const M = defineMessages('viewportToolbar', {
   useGridSnap: 'Use grid snap',
   liveSnapTitle: '{label}: hold Alt to escape for one drag. {faceKey} toggles just face snap (tiling parts flushing onto neighbor faces).',
   liveSnap: 'Toggle live (part) snap',
-  faceSnap: 'Face snap',
+  faceSnap: 'Magnet (face snap)',
   configureSnap: 'Configure Snap…',
   snapFloor: 'Snap selected to floor',
   toggleGrid: 'Toggle floor grid',

@@ -554,6 +554,7 @@ export class RenderView implements IRenderView, IRenderViewTestSurface {
       {
         onExit: () => this.walk.pilotHandlers?.onExit(),
         onInteract: () => this.walk.pilotHandlers?.onInteract(),
+        onAction: (action) => this.walk.pilotHandlers?.onAction?.(action),
       },
       (object, x, z) => this.pilotSurfaceVelocity(object, x, z),
     )
@@ -1864,6 +1865,10 @@ export class RenderView implements IRenderView, IRenderViewTestSurface {
 
   setPilotActive(active: boolean, handlers?: PilotHandlers): void {
     viewPilot.setPilotActive(this, active, handlers)
+  }
+
+  setPilotMenu(open: boolean): void {
+    this.pilot.setMenuOpen(open)
   }
 
   pilotPose(): { position: [number, number, number]; yaw: number } | null {

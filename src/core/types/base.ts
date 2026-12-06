@@ -537,6 +537,8 @@ export const SNAP_SWITCH_MIN_GAIN = 0.05
 // `accepts: 'face'` device mounts onto any part's footprint side face. Tighter than the 3 m
 // structural gate, so a generic box snaps only when brought close, not from across the aisle.
 export const SNAP_FACE_THRESHOLD = 0.75
+/** how close (m) a part's face must come to a neighbour's before the magnet draws it flush: tight, so it pulls like a magnet and never grabs from across the room */
+export const SNAP_MAGNET_THRESHOLD = 0.2
 /** two parts must overlap this much vertically to face-flush - keeps a floor decal or a part on another
  *  storey from grabbing a box that only lines up in plan */
 export const SNAP_FACE_MIN_Y_OVERLAP = 0.02

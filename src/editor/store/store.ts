@@ -32,6 +32,9 @@ import {
   EXTERNAL_PLC_KEY,
   FACESNAP_KEY,
   FLOWARROWS_KEY,
+  HOTBAR_SLOTS,
+  PILOTHOTBAR_KEY,
+  PILOTKEYS_KEY,
   GRIDSNAP_KEY,
   LIVESNAP_KEY,
   SHOWGRID_KEY,
@@ -1335,12 +1338,65 @@ export class EditorStore {
 
   enterPilot(): void {
     if (this.state.mode === 'pilot') return
-    this.setState({ mode: 'pilot', placingType: null, selectedIds: [], selectedRigNode: null, pilotPrompt: null })
+    this.setState({ mode: 'pilot', placingType: null, selectedIds: [], selectedRigNode: null, pilotPrompt: null, pilotBuild: false, pilotInventory: false })
   }
 
   exitPilot(): void {
     if (this.state.mode !== 'pilot') return
-    this.setState({ mode: 'idle', pilotPrompt: null })
+    this.setState({ mode: 'idle', pilotPrompt: null, pilotBuild: false, pilotInventory: false })
+  }
+
+  /** Build mode on or off while walking. On with nothing held opens the inventory. */
+  setPilotBuild(on: boolean): void {
+    if (this.state.mode !== 'pilot' || this.state.readOnly) return
+    this.setState({ pilotBuild: on, pilotInventory: on && this.state.pilotPackageId === null })
+  }
+
+  setPilotInventory(open: boolean): void {
+    if (this.state.mode !== 'pilot' || this.state.pilotInventory === open) return
+    this.setState({ pilotInventory: open })
+  }
+
+  togglePilotKeys(): void {
+    const pilotKeys = !this.state.pilotKeys
+    this.setState({ pilotKeys })
+    persistPref(PILOTKEYS_KEY, String(pilotKeys))
+  }
+
+  /**
+   * Put a package in the hand and turn build mode on. It takes the first empty hotbar slot (or the oldest
+   * slot's place when all nine are full) unless it is already on the bar.
+   */
+  holdPilotPart(packageId: string): void {
+    if (this.state.mode !== 'pilot' || this.state.readOnly) return
+    const bar = [...this.state.pilotHotbar]
+    if (!bar.includes(packageId)) {
+      const free = bar.indexOf(null)
+      if (free >= 0) bar[free] = packageId
+      else {
+        bar.shift()
+        bar.push(packageId)
+      }
+      persistPref(PILOTHOTBAR_KEY, JSON.stringify(bar))
+    }
+    this.setState({ pilotPackageId: packageId, pilotBuild: true, pilotInventory: false, pilotHotbar: bar })
+  }
+
+  /** Hold what slot `n` (0-8) names; an empty slot opens the inventory instead. */
+  pickPilotSlot(n: number): void {
+    if (this.state.mode !== 'pilot' || n < 0 || n >= HOTBAR_SLOTS) return
+    const id = this.state.pilotHotbar[n] ?? null
+    if (id === null) this.setState({ pilotBuild: true, pilotInventory: true })
+    else this.holdPilotPart(id)
+  }
+
+  /** Empty a hotbar slot. */
+  clearPilotSlot(n: number): void {
+    if (n < 0 || n >= HOTBAR_SLOTS) return
+    const bar = [...this.state.pilotHotbar]
+    bar[n] = null
+    persistPref(PILOTHOTBAR_KEY, JSON.stringify(bar))
+    this.setState({ pilotHotbar: bar })
   }
 
   setPilotPrompt(prompt: string | null): void {

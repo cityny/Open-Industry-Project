@@ -26,6 +26,33 @@ export const TREETYPES_KEY = 'oip-web/tree-types'
 export const TRACKBALL_KEY = 'oip-web/trackball'
 export const VSNAP_ORIGIN_KEY = 'oip-web/vsnap-origin'
 export const VSNAP_COLLISION_KEY = 'oip-web/vsnap-collision'
+export const PILOTKEYS_KEY = 'oip-web/pilot-keys'
+export const PILOTHOTBAR_KEY = 'oip-web/pilot-hotbar'
+
+export const HOTBAR_SLOTS = 9
+
+/** the translucent key help in pilot mode: default ON */
+export function readPilotKeys(): boolean {
+  if (typeof localStorage === 'undefined') return true
+  try {
+    return localStorage.getItem(PILOTKEYS_KEY) !== 'false'
+  } catch {
+    return true
+  }
+}
+
+/** the nine inventory slots the digit keys pick from (package ids; null = empty) */
+export function readPilotHotbar(): (string | null)[] {
+  const empty = (): (string | null)[] => Array.from({ length: HOTBAR_SLOTS }, () => null)
+  if (typeof localStorage === 'undefined') return empty()
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(PILOTHOTBAR_KEY) ?? '[]')
+    if (!Array.isArray(raw)) return empty()
+    return Array.from({ length: HOTBAR_SLOTS }, (_, i) => (typeof raw[i] === 'string' ? (raw[i] as string) : null))
+  } catch {
+    return empty()
+  }
+}
 
 export function readLiveSnap(): boolean {
   if (typeof localStorage === 'undefined') return true

@@ -76,7 +76,7 @@ export function applyLiveSnap(
       ? resolveRollerGrids(parts).get(locked.id)
       : undefined
   // the face-snap toggle (Shift+N) gates only the generic flush fallback; declared snaps always run
-  const opts = { faceFlush: s.faceSnap }
+  const opts = { faceFlush: s.faceSnap, magnet: s.faceSnap }
   // Seed the flash gate with the join this part already had when the gesture began, on the
   // gesture's first evaluation (resetSnap, at each drag boundary, clears `seeded`). Picking up a
   // snapped part re-engages its own neighbour on the very first pointer-move, and announcing a

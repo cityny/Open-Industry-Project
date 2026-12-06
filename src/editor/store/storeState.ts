@@ -16,6 +16,8 @@ import type { FollowTarget } from '../live/followTarget'
 import {
   readExternalPlc,
   readFaceSnap,
+  readPilotHotbar,
+  readPilotKeys,
   readFlowArrows,
   readGridSnap,
   readLiveSnap,
@@ -366,6 +368,12 @@ export interface EditorState {
   listSelect: ListSelectMenu | null
   /** pilot-mode crosshair prompt ('Pick up' / 'Drop'); null shows no prompt */
   pilotPrompt: string | null
+  /** build from the walk (docs/fork-design.md): building is on, the held package, the open inventory, the key help, the nine slots */
+  pilotBuild: boolean
+  pilotPackageId: string | null
+  pilotInventory: boolean
+  pilotKeys: boolean
+  pilotHotbar: (string | null)[]
   /**
    * Dock-door leaves the walking character has used this walk session: building id → the leaf keys that
    * building shows open. Walk mode is a session, not authoring - what the character does is never committed,
@@ -556,6 +564,11 @@ export function initialEditorState(scene: SceneJSON | undefined, stProgram: stri
     collab: false,
     listSelect: null,
     pilotPrompt: null,
+    pilotBuild: false,
+    pilotPackageId: null,
+    pilotInventory: false,
+    pilotKeys: readPilotKeys(),
+    pilotHotbar: readPilotHotbar(),
     walkDoors: null,
     walkFlex: null,
     usedIds: [],

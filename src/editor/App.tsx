@@ -438,7 +438,7 @@ function nullView(): IRenderView {
     isVRPresenting: () => false,
     partWorldPosition: () => null,
     worldToScreen: () => ({ x: 0, y: 0, visible: false }),
-    setPilotActive() {},
+    setPilotActive() {}, setPilotMenu() {},
     pilotLookBox: () => null,
     pilotLookParts: () => [],
     pilotLookDockLeaf: () => null,
@@ -1356,7 +1356,7 @@ export function App({ store, sim }: AppProps) {
         {state.mode !== 'pilot' && !presenting && <FollowBadge following={state.following} controller={controller} />}
         {!presenting && <GuardOpeningsBanner store={store} state={state} />}
         {state.viewportHint && !presenting && <ViewportHint hint={state.viewportHint} store={store} pilot={state.mode === 'pilot'} />}
-        {state.mode === 'pilot' && <PilotHud prompt={state.pilotPrompt} />}
+        {state.mode === 'pilot' && <PilotHud prompt={state.pilotPrompt} store={store} state={state} />}
         {state.mode === 'pilot' && isTouch && view && (
           <PilotTouchControls view={view} store={store} prompt={state.pilotPrompt} />
         )}

@@ -70,7 +70,15 @@ export interface PilotCallbacks {
   onExit: () => void
   /** the user pressed the interact button (E / F / left-click) */
   onInteract: () => void
+  /** a build key (B, Tab, R, X, V, Ctrl+Z, 1-9, ...): the editor decides what it does */
+  onAction?: (action: KeyActionId) => void
 }
+
+/** the pilot actions that are the editor's to handle, not walking */
+const BUILD_ACTIONS: ReadonlySet<string> = new Set([
+  'pilot.build', 'pilot.inventory', 'pilot.rotate', 'pilot.remove', 'pilot.pick', 'pilot.undo', 'pilot.redo', 'pilot.keys',
+  'pilot.slot1', 'pilot.slot2', 'pilot.slot3', 'pilot.slot4', 'pilot.slot5', 'pilot.slot6', 'pilot.slot7', 'pilot.slot8', 'pilot.slot9',
+])
 
 /**
  * World-XZ velocity of the surface `object` under the feet at (x, z), or null if
@@ -147,6 +155,8 @@ export class Pilot {
   /** feet height the camera renders from: lags this.pos.y over a step, never by more than one */
   private viewY = 0
   private isActive = false
+  /** the inventory is open: the pointer is free to click it, and losing the lock is not leaving */
+  private menuOpen = false
   private disposed = false
   /** analog walk input from the mobile virtual joystick: forward (+ = ahead) and strafe (+ = right),
    *  each in [-1, 1]. Used alongside the WASD key set; zeroed on a touch device's keyless walk. */
@@ -278,6 +288,7 @@ export class Pilot {
   exit(notify: boolean): void {
     if (!this.isActive) return
     this.isActive = false
+    this.menuOpen = false
     this.keys.clear()
     this.moveFwd = 0
     this.moveStrafe = 0
@@ -571,7 +582,7 @@ export class Pilot {
     // touch: the on-screen Use button drives interaction; the canvas drag is the look pad, so a
     // raw canvas pointer must not re-grab a (non-existent) pointer lock or fire an interact; in a
     // headset the trigger is Use, and a click on the mirrored page is someone else's hand
-    if (this.touchMode || this.headsetRig) return
+    if (this.touchMode || this.headsetRig || this.menuOpen) return
     // a stray click re-grabs the lock if the browser dropped it; otherwise interact
     if (!this.locked) {
       const req = this.canvas.requestPointerLock() as unknown as Promise<void> | undefined
@@ -589,6 +600,15 @@ export class Pilot {
 
   private onKeyDown = (e: KeyboardEvent): void => {
     if (!this.isActive) return
+    if (this.menuOpen) {
+      // the inventory has the keyboard (its search box types); Esc and Tab put it away
+      if (e.key === 'Escape' || e.key === 'Tab') {
+        this.callbacks.onAction?.('pilot.inventory')
+        e.preventDefault()
+        e.stopPropagation()
+      }
+      return
+    }
     if (e.key === 'Escape') {
       this.exit(true)
       e.preventDefault()
@@ -610,6 +630,12 @@ export class Pilot {
       e.stopPropagation()
       return
     }
+    if (BUILD_ACTIONS.has(action)) {
+      if (!e.repeat || action === 'pilot.undo' || action === 'pilot.redo') this.callbacks.onAction?.(action)
+      e.preventDefault()
+      e.stopPropagation()
+      return
+    }
     this.keys.add(action)
     e.preventDefault()
     e.stopPropagation()
@@ -627,7 +653,25 @@ export class Pilot {
   // Esc (or any external drop of the lock) ends flying, mirroring Freelook.
   private onLockChange = (): void => {
     // a headset walk never holds the lock, so losing it (setHeadset drops it) is not an exit
-    if (!this.isActive || this.locked || this.headsetRig) return
+    if (!this.isActive || this.locked || this.headsetRig || this.menuOpen) return
     this.exit(true)
+  }
+
+  /** Open or close the inventory: the pointer is released to click it, and taken again when it closes. */
+  setMenuOpen(open: boolean): void {
+    if (this.menuOpen === open) return
+    this.menuOpen = open
+    if (!this.isActive || this.touchMode || this.headsetRig) return
+    if (open) {
+      this.keys.clear()
+      this.moveFwd = 0
+      this.moveStrafe = 0
+      document.exitPointerLock()
+      this.canvas.style.cursor = ''
+    } else {
+      this.canvas.style.cursor = 'none'
+      const req = this.canvas.requestPointerLock() as unknown as Promise<void> | undefined
+      req?.catch?.(() => {})
+    }
   }
 }

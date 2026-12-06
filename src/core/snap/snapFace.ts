@@ -100,7 +100,7 @@ export function snapFaceMount(
  * only lines up in plan. The engage gate is the tight face threshold, not the 3 m structural gate, so a box snaps
  * only when brought close.
  */
-export function snapFaceFlush(moving: PartInstance, proposed: SnapPose, target: PartInstance): SnapCandidate | null {
+export function snapFaceFlush(moving: PartInstance, proposed: SnapPose, target: PartInstance, threshold: number = SNAP_FACE_THRESHOLD): SnapCandidate | null {
   if (target.type !== 'part') return null
   // A conveyor is a flush target only while the mover is clear of its bed in plan: a box approaching the
   // flank (or an inclined bed's frame - the footprint's Y extent grows with the tilt) butts it like any
@@ -115,7 +115,7 @@ export function snapFaceFlush(moving: PartInstance, proposed: SnapPose, target: 
   const m0 = py + fm.y0
   const m1 = py + fm.y1
   if (Math.min(m1, host.y1) - Math.max(m0, host.y0) < SNAP_FACE_MIN_Y_OVERLAP) return null
-  const best = flushOnEdges(proposed, target.rotationY, host.edges, rectMoverFaces(fm.cx ?? 0, fm.hx, fm.hz, fm.cz ?? 0), SNAP_FACE_THRESHOLD, true)
+  const best = flushOnEdges(proposed, target.rotationY, host.edges, rectMoverFaces(fm.cx ?? 0, fm.hx, fm.hz, fm.cz ?? 0), threshold, true)
   if (best === null) return null
   return {
     pose: { position: [best.x, py, best.z], rotationY: normalizeAngle(best.yaw) },

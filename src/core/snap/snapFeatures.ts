@@ -1,4 +1,5 @@
-import { SNAP_CONVEYOR_SEARCH_RADIUS, SNAP_SEARCH_RADIUS } from '../types'
+import { SNAP_CONVEYOR_SEARCH_RADIUS, SNAP_MAGNET_THRESHOLD, SNAP_SEARCH_RADIUS } from '../types'
+import { isCargoPart } from '../frame'
 import type { PartInstance } from '../types'
 import { angleDiff, clamp } from '../math'
 import { isConveyorLike, partFootprint, toLocalXZ } from '../parts/partGeometry'
@@ -29,6 +30,12 @@ export interface SnapOptions {
   /** offer the generic face-flush fallback for movers with no declared snap (the editor's face-snap
    *  toggle, Shift+N). Default true. Declared families - including `'face'` mounts - are unaffected. */
   faceFlush?: boolean
+  /**
+   * The magnet: any part, declared flush or not, is drawn flush against a neighbour's face once it comes within
+   * SNAP_MAGNET_THRESHOLD. A declared snap that engages takes precedence, and cargo is left out (a box would be
+   * pulled to neighbours it does not touch). Gated by the same toggle as `faceFlush`.
+   */
+  magnet?: boolean
   /**
    * Re-solve one join the caller is already showing (the live controller's stickiness): only a candidate with
    * this `via` and `join` is offered, and a conveyor join stays engaged out to SNAP_CONVEYOR_RELEASE instead of
@@ -206,7 +213,11 @@ function evalAgainst(
     return best
   }
   if (moving.type !== 'part') return best
-  for (const plug of moverPlugs(moving)) solvePlug(plug, moving, proposed, target, grid, opts, offer)
+  const plugs = moverPlugs(moving)
+  for (const plug of plugs) solvePlug(plug, moving, proposed, target, grid, opts, offer)
+  if (best === null && opts?.magnet === true && !plugs.some((p) => p.shape === 'footprint') && !isCargoPart(moving)) {
+    offer(snapFaceFlush(moving, proposed, target, SNAP_MAGNET_THRESHOLD), 'magnet -> face')
+  }
   return best
 }
 
