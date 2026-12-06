@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { defineMessages, t } from '../../../core/i18n'
 import { addTemplateProgram, PLC_TEMPLATES, templateCode } from '../../program/templates'
-import type { PlcTemplate } from '../../program/templates'
+import type { PlcTemplate, TemplateForm } from '../../program/templates'
 import type { EditorStore } from '../../store/store'
 import { CloseIcon } from '../toolbarIcons'
 
@@ -13,6 +13,10 @@ const M = defineMessages('plcTemplates', {
   close: 'Close',
   intro: 'Each template is a short complete program with comments that explain it step by step. Adding one puts it in your project as a new program that runs on the default task. Wire its inputs and outputs to parts afterwards.',
   add: 'Add to project',
+  formLabel: 'Write it as',
+  formLadder: 'Ladder',
+  formText: 'Text (Structured Text)',
+  formHint: 'A ladder program opens as a ladder sheet. A text program opens as code. Both do the same thing.',
   added: 'Added as {name}. Its inputs and outputs are in the Watch panel.',
   viewOnly: 'This project is view-only, so nothing can be added.',
   'startStop.title': 'Start / stop with seal-in',
@@ -36,13 +40,18 @@ const TEXT: Record<string, { title: keyof typeof M; summary: keyof typeof M }> =
 }
 
 /** The action bar's Templates button and the dialog it opens. */
-export function PlcTemplatesButton({ store, viewOnly }: { store: EditorStore; viewOnly: boolean }): ReactElement {
+export function PlcTemplatesButton({ store, viewOnly, onLanded }: { store: EditorStore; viewOnly: boolean; onLanded: (name: string) => void }): ReactElement {
   const [open, setOpen] = useState(false)
   const [picked, setPicked] = useState<PlcTemplate>(PLC_TEMPLATES[0]!)
   const [note, setNote] = useState<string | null>(null)
+  const [form, setForm] = useState<TemplateForm>('ladder')
   const add = (): void => {
-    const done = addTemplateProgram(store, picked)
+    const done = addTemplateProgram(store, picked, form)
     setNote('error' in done ? done.error : t(M.added, { name: done.name }))
+    if (!('error' in done)) {
+      setOpen(false)
+      onLanded(done.name)
+    }
   }
   return (
     <>
@@ -69,7 +78,16 @@ export function PlcTemplatesButton({ store, viewOnly }: { store: EditorStore; vi
                 </div>
               ))}
             </div>
-            <pre className="plc-template-code">{templateCode(picked, picked.baseName)}</pre>
+            <div className="cloud-controls" title={t(M.formHint)}>
+              <span>{t(M.formLabel)}</span>
+              <label>
+                <input type="radio" name="tpl-form" data-testid="plc-template-ladder" checked={form === 'ladder'} onChange={() => setForm('ladder')} /> {t(M.formLadder)}
+              </label>
+              <label>
+                <input type="radio" name="tpl-form" data-testid="plc-template-text" checked={form === 'text'} onChange={() => setForm('text')} /> {t(M.formText)}
+              </label>
+            </div>
+            <pre className="plc-template-code">{templateCode(picked, picked.baseName, form)}</pre>
             <div className="cloud-controls">
               <button className="projects-action" data-testid="plc-template-add" disabled={viewOnly} title={viewOnly ? t(M.viewOnly) : undefined} onClick={add}>
                 {t(M.add)}
