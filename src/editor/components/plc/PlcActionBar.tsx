@@ -6,6 +6,8 @@ import { defineMessages, t } from '../../../core/i18n'
 import { PauseIcon, RunIcon, StopIcon } from './plcIcons'
 import { PlcTemplatesButton } from './PlcTemplates'
 import { PlcAssistantButton } from './PlcAssistant'
+import { PlcLineButton } from './PlcLine'
+import type { PartInstance } from '../../../core/types'
 import type { EditorStore } from '../../store/store'
 
 const M = defineMessages('plcActionBar', {
@@ -32,11 +34,14 @@ export interface PlcActionBarProps {
   viewOnly: boolean
   /** a program was added from a template: show it in its own face */
   onLanded: (name: string) => void
+  /** the scene's parts and the program text, for the My line summary */
+  parts: readonly PartInstance[]
+  source: string
 }
 
 type Cmd = { id: string; testid: string; label: string; icon: ReactElement }
 
-export function PlcActionBar({ running, attached, faulted, store, viewOnly, onLanded }: PlcActionBarProps): ReactElement {
+export function PlcActionBar({ running, attached, faulted, store, viewOnly, onLanded, parts, source }: PlcActionBarProps): ReactElement {
   const state = faulted ? 'error' : running && attached ? 'run' : 'stop'
   const stateLabel = state === 'error' ? t(M.stateError) : state === 'run' ? t(M.stateRun) : t(M.stateStop)
   const stateHint = state === 'error' ? t(M.stateErrorHint) : state === 'run' ? t(M.stateRunHint) : t(M.stateStopHint)
@@ -72,6 +77,7 @@ export function PlcActionBar({ running, attached, faulted, store, viewOnly, onLa
         )
       })}
       <span className="plc-actbar-sep" aria-hidden="true" />
+      <PlcLineButton store={store} parts={parts} source={source} viewOnly={viewOnly} onPickPart={(id) => store.select(id)} />
       <PlcAssistantButton store={store} viewOnly={viewOnly} onLanded={onLanded} />
       <PlcTemplatesButton store={store} viewOnly={viewOnly} onLanded={onLanded} />
     </div>

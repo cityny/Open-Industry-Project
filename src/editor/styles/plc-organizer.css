@@ -491,3 +491,19 @@
   font-size: 12px;
   white-space: pre;
 }
+
+/* My line: connection status dialog */
+.line-heading { margin: 10px 0 4px; font-size: 12px; text-transform: uppercase; color: var(--text-dim); }
+.line-list { display: flex; flex-direction: column; gap: 6px; max-height: 34vh; overflow-y: auto; }
+.line-device, .line-tag { padding: 6px 8px; border: 1px solid var(--line-soft); border-radius: 4px; }
+.line-device-head, .line-tag { display: flex; align-items: center; gap: 8px; }
+.line-kind { color: var(--text-dim); font-size: 12px; }
+.line-state { margin-left: auto; font-size: 12px; color: var(--text-dim); }
+.line-device-head .projects-action { margin-left: 8px; }
+.line-field { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 12px; }
+.line-field-label { width: 11em; color: var(--text-dim); }
+.line-field select { flex: 1; min-width: 0; }
+.line-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--text-dim); }
+.line-dot-connected { background: #2fb344; }
+.line-dot-unconnected { background: var(--warn); }
+.line-dot-unknown { background: var(--danger); }

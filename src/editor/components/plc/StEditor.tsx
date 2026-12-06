@@ -1186,7 +1186,7 @@ export function StEditor({ store, state, controller, docked = false, viewOnly = 
               )}
               {commandsEl}
             </div>
-            {codeShown && !viewOnly && <PlcActionBar running={state.running} attached={attached} faulted={error !== null || errorInController} store={store} viewOnly={viewOnly} onLanded={showLanded} />}
+            {codeShown && !viewOnly && <PlcActionBar running={state.running} attached={attached} faulted={error !== null || errorInController} store={store} viewOnly={viewOnly} onLanded={showLanded} parts={state.scene.parts} source={state.stProgram} />}
             {codeShown && <PlcBlockTabs blocks={blocks} typeNames={typeNames} marks={marks} activeBlock={activeBlock} onOpen={openBlock} />}
             {foreignDialect !== null && (
               <div style={dialectBanner} role="status" data-testid="st-foreign-dialect">
