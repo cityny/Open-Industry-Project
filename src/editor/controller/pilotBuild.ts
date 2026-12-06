@@ -98,6 +98,12 @@ function nameOf(ec: PilotBuildDeps, id: string): string {
   return part?.type === 'part' ? (getPackage(part.packageId)?.name ?? part.id) : (part?.id ?? id)
 }
 
+/** The nearest part under the crosshair that can be edited: not locked (the building) and not already hidden. */
+function lookedAt(ec: PilotBuildDeps & Pick<EditorController, 'view'>): string | undefined {
+  const parts = ec.store.getState().scene.parts
+  return ec.view.pilotLookParts().find((id) => parts.some((p) => p.id === id && !p.locked))
+}
+
 /** A build key from the walk (the keymap's pilot.* actions). */
 export function pilotBuildAction(ec: PilotBuildDeps & Pick<EditorController, 'view'>, action: string): void {
   const store = ec.store
@@ -139,7 +145,7 @@ export function pilotBuildAction(ec: PilotBuildDeps & Pick<EditorController, 'vi
     }
     case 'pilot.remove': {
       if (ec.readOnly) return void store.flashViewportHint(t(M.readOnly))
-      const id = ec.view.pilotLookParts()[0]
+      const id = lookedAt(ec)
       if (id === undefined) return void store.flashViewportHint(t(M.nothingToRemove))
       const name = nameOf(ec, id)
       stopPilotBuild(ec)
@@ -151,7 +157,7 @@ export function pilotBuildAction(ec: PilotBuildDeps & Pick<EditorController, 'vi
     }
     case 'pilot.pick': {
       if (ec.readOnly) return void store.flashViewportHint(t(M.readOnly))
-      const id = ec.view.pilotLookParts()[0]
+      const id = lookedAt(ec)
       const part = id === undefined ? undefined : s.scene.parts.find((p) => p.id === id)
       if (part?.type !== 'part') return void store.flashViewportHint(t(M.nothingToTake))
       store.holdPilotPart(part.packageId)
