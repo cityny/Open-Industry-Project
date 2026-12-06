@@ -21,7 +21,7 @@ npx tsc -b || fail=1
 if [ -n "$ts" ]; then
   step "eslint ($(echo "$ts" | wc -l) files)"
   # shellcheck disable=SC2086
-  npx eslint $ts --quiet || fail=1
+  npx eslint --cache --cache-location node_modules/.cache/eslint-fork $ts --quiet || fail=1
   step "tests that import them"
   # shellcheck disable=SC2086
   npx vitest related $ts --run --passWithNoTests || fail=1

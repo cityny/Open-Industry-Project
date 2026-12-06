@@ -4,6 +4,8 @@ import type { ReactElement } from 'react'
 import { commandDisabledReason, commandEnabled, getCommand, runCommand } from '../../commands'
 import { defineMessages, t } from '../../../core/i18n'
 import { PauseIcon, RunIcon, StopIcon } from './plcIcons'
+import { PlcTemplatesButton } from './PlcTemplates'
+import type { EditorStore } from '../../store/store'
 
 const M = defineMessages('plcActionBar', {
   label: 'Controller actions',
@@ -24,11 +26,14 @@ export interface PlcActionBarProps {
   attached: boolean
   /** the program has a problem on screen */
   faulted: boolean
+  /** the open project, for the starter-program templates */
+  store: EditorStore
+  viewOnly: boolean
 }
 
 type Cmd = { id: string; testid: string; label: string; icon: ReactElement }
 
-export function PlcActionBar({ running, attached, faulted }: PlcActionBarProps): ReactElement {
+export function PlcActionBar({ running, attached, faulted, store, viewOnly }: PlcActionBarProps): ReactElement {
   const state = faulted ? 'error' : running && attached ? 'run' : 'stop'
   const stateLabel = state === 'error' ? t(M.stateError) : state === 'run' ? t(M.stateRun) : t(M.stateStop)
   const stateHint = state === 'error' ? t(M.stateErrorHint) : state === 'run' ? t(M.stateRunHint) : t(M.stateStopHint)
@@ -63,6 +68,8 @@ export function PlcActionBar({ running, attached, faulted }: PlcActionBarProps):
           </button>
         )
       })}
+      <span className="plc-actbar-sep" aria-hidden="true" />
+      <PlcTemplatesButton store={store} viewOnly={viewOnly} />
     </div>
   )
 }

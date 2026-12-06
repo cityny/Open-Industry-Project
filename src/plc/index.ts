@@ -77,7 +77,7 @@ export type { MonitoredProgram, WatchInstance, WatchScopes } from './watchScope'
 // first frame, and a module the barrel re-exports goes into that eager chunk even when only a lazily loaded one calls it
 // (editor/program/stFileTransfer.ts is that one), which would put the whole PLCopen writer and reader under the eager-JS budget.
 // a program as its blocks - a view over the same source string, not a second storage format
-export { declaredName, flattenDocument, parseDocument, type StBlock, type StBlockKind, type StDocument } from './document'
+export { declaredName, flattenDocument, parseDocument, unusedName, type StBlock, type StBlockKind, type StDocument } from './document'
 // ...and the structural edits over that view: the POU list every PLC tool lets you manage
 export {
   addBlock,

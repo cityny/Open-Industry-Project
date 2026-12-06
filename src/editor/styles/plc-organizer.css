@@ -478,3 +478,16 @@
   opacity: 1;
   background: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.1));
 }
+
+/* The starter-program preview in the Templates dialog */
+.plc-template-code {
+  margin: 8px 0;
+  padding: 8px 10px;
+  max-height: 220px;
+  overflow: auto;
+  background: var(--control-low);
+  border-radius: 4px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  white-space: pre;
+}
