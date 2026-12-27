@@ -47,6 +47,8 @@ const M = defineMessages('inspector.tagField', {
   noneOfType: 'The program declares no {type} variables yet. Type a name, then declare it in the program.',
   noneOfAny: 'The program declares no variables a part can be wired to yet. Type a name, then declare it in the program.',
   newName: 'Nothing in the program fits. A new name connects once the program declares it.',
+  newNameTyped: "'{name}' is not in the program yet. It connects once the program declares it as {type}.",
+  wrongTypeNote: "Expected {type}, but '{name}' is {programType}, so it is not offered.",
   controller: 'Controller',
   controllerTitle: 'Which PLC this tag is on: the program in this app (or the external PLC that runs instead of it), or one of the other controllers set up in Controller Properties.',
   main: 'Program',
@@ -436,6 +438,8 @@ export function buildSections(
 ): Section[] {
   const out: Section[] = []
   const taken = new Set<string>()
+  // names the program does declare, but of a type this field cannot carry: said outright, so a missing row is not a mystery
+  const wrongType = stType && query.trim() !== '' && program !== null ? wrongTypeNotes(query, program, stType) : []
   const uses = new Map([...sceneUses].map(([name, n]) => [name.toLowerCase(), n]))
   const choices = programTagChoices(program ?? [], stType)
   const byName = new Map(choices.map((c) => [c.name, c]))
@@ -468,7 +472,7 @@ export function buildSections(
       id: 'program',
       title: t(M.inProgram),
       rows,
-      notes: more > 0 ? [moreNote(more)] : [],
+      notes: [...(more > 0 ? [moreNote(more)] : []), ...wrongType],
     })
   } else if (program !== null && sources && !sources.external) {
     // nothing to pick: say why, so an empty list does not read as a broken one. Not with an external PLC, whose tags
@@ -477,7 +481,11 @@ export function buildSections(
       sources.check.source.trim() === ''
         ? t(M.noProgram)
         : query.trim() !== ''
-          ? t(M.newName)
+          ? wrongType.length > 0
+            ? wrongType.join(' ')
+            : stType
+              ? t(M.newNameTyped, { name: query.trim(), type: stType })
+              : t(M.newName)
           : stType
             ? t(M.noneOfType, { type: stType })
             : t(M.noneOfAny)
@@ -485,6 +493,13 @@ export function buildSections(
   }
   if (sources?.plcLinked) out.push(plcSection(query, sources, taken))
   return out
+}
+
+/** a note for each program tag the query finds that is of another type than the field's (at most three) */
+function wrongTypeNotes(query: string, program: readonly ProgramTag[], stType: string): string[] {
+  const wrong = program.filter((c) => c.type !== stType && programTagChoices([c], undefined).length > 0)
+  const names = rankTagNames(query, wrong.map((c) => c.name), 3).shown
+  return names.map((name) => t(M.wrongTypeNote, { type: stType, name, programType: wrong.find((c) => c.name === name)!.type }))
 }
 
 function plcSection(query: string, sources: TagSources, taken: ReadonlySet<string>): Section {

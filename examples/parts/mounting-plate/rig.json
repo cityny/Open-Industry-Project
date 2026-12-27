@@ -1,0 +1,128 @@
+{
+  "id": "oip.mounting-plate",
+  "name": "Mounting Plate",
+  "category": "Panel",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "plate",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.5,
+            0.4,
+            0.012
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "width",
+              "scale": 1
+            },
+            {
+              "axis": 1,
+              "param": "height",
+              "scale": 1
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0.2,
+          0.006
+        ],
+        "offsetParams": [
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 0.5
+          }
+        ],
+        "color": [
+          0.4851,
+          0.5029,
+          0.5271
+        ],
+        "colorParam": "color"
+      },
+      {
+        "name": "footL",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.04,
+            0.03,
+            0.12
+          ]
+        },
+        "offset": [
+          -0.2,
+          0.015,
+          0.06
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "width",
+            "scale": -0.5,
+            "add": 0.05
+          }
+        ],
+        "color": [
+          0.2664,
+          0.2918,
+          0.3185
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "footR",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.04,
+            0.03,
+            0.12
+          ]
+        },
+        "offset": [
+          0.2,
+          0.015,
+          0.06
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "width",
+            "scale": 0.5,
+            "add": -0.05
+          }
+        ],
+        "color": [
+          0.2664,
+          0.2918,
+          0.3185
+        ],
+        "collision": "none"
+      }
+    ],
+    "joints": [],
+    "bounds": {
+      "length": 0.5,
+      "width": 0.12,
+      "top": 0.4,
+      "params": [
+        {
+          "field": "length",
+          "param": "width"
+        },
+        {
+          "field": "top",
+          "param": "height"
+        }
+      ]
+    }
+  },
+  "materials": []
+}

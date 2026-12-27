@@ -124,7 +124,9 @@ describe('the sections of the list', () => {
       buildSections(query, new Map(), program, 'BOOL', sources({ plcLinked: false, external: false, check: { source: src, dialect: undefined, controller: null, scanMs: 10 } }))[0]?.notes
     expect(notes([], '')).toEqual(['No program yet. Type a name, then declare it in the program.'])
     expect(notes([{ name: 'Speed', type: 'REAL' }], 'x')).toEqual(['The program declares no BOOL variables yet. Type a name, then declare it in the program.'])
-    expect(notes([{ name: 'Run', type: 'BOOL' }], 'x', 'zz')).toEqual(['Nothing in the program fits. A new name connects once the program declares it.'])
+    expect(notes([{ name: 'Run', type: 'BOOL' }], 'x', 'zz')).toEqual(["'zz' is not in the program yet. It connects once the program declares it as BOOL."])
+    // a name the program declares with another type is said outright, with both types
+    expect(notes([{ name: 'Count', type: 'INT' }], 'x', 'Count')).toEqual(["Expected BOOL, but 'Count' is INT, so it is not offered."])
     // still loading: no note that would claim the program has nothing
     expect(notes(null, 'x')).toBeUndefined()
     // an external PLC's tags are the ones wired to: an empty program is no gap

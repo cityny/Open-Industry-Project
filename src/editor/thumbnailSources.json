@@ -28,8 +28,13 @@
   "public/thumbnails/pkg/oip.hmi-panel.webp": "016cd99b9e04eb7c",
   "public/thumbnails/pkg/oip.io-module.webp": "d00f4554928121a4",
   "public/thumbnails/pkg/oip.laser-sensor.webp": "feaf8dc890045f02",
+  "public/thumbnails/pkg/oip.led-amber.webp": "f7ac9c76f84f35ae",
+  "public/thumbnails/pkg/oip.led-green.webp": "039bea3f918297bf",
+  "public/thumbnails/pkg/oip.led-red.webp": "e612fc77ca163576",
   "public/thumbnails/pkg/oip.light-curtain.webp": "fdabf3dd2f1de37e",
   "public/thumbnails/pkg/oip.motor-drive.webp": "58438531b5e46963",
+  "public/thumbnails/pkg/oip.mounting-bracket.webp": "fb6903c46764c95c",
+  "public/thumbnails/pkg/oip.mounting-plate.webp": "7d535867a999ee65",
   "public/thumbnails/pkg/oip.pallet-dispenser.webp": "82457da58410aec7",
   "public/thumbnails/pkg/oip.pallet-spawner.webp": "f49b876dcd801422",
   "public/thumbnails/pkg/oip.pallet.webp": "3995b1092cbca9cd",
@@ -49,6 +54,7 @@
   "public/thumbnails/pkg/oip.stack-light.webp": "791f9a72474b6127",
   "public/thumbnails/pkg/oip.stairs.webp": "54ff674913793971",
   "public/thumbnails/pkg/oip.stretch-wrapper.webp": "4496d57dd5de1bd3",
+  "public/thumbnails/pkg/oip.support-post.webp": "c55dbc2380e02c4f",
   "public/thumbnails/pkg/oip.turntable-conveyor.webp": "402b60b38c82c777",
   "public/thumbnails/pkg/oip.unit-load.webp": "7f43e23f279146ce"
 }

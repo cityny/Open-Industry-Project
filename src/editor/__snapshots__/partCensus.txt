@@ -481,6 +481,57 @@ lamps [led] animates=false
   drawn[4] {doubleSided:true,material:orange}
   drawn[5] {doubleSided:true,material:gray}
 
+## oip.led-amber (rig)
+class {}
+footprint {hx:0.0500,hz:0.0500,y0:0,y1:0.1890}
+plugs []
+params reserved=[] tags=[tag:in:BOOL]
+lamps [lamp] animates=false
+  link foot {shape:cylinder}
+  link stem {shape:cylinder}
+  link base {shape:cylinder}
+  link core {shape:cylinder}
+  link lamp {lamps:[lamp],shape:cylinder}
+  link ring {shape:cylinder}
+  link ringTop {shape:cylinder}
+  link cap {shape:cylinder}
+  link dome {shape:cone}
+  link shell {body:true,hidden:true,shape:box}
+
+## oip.led-green (rig)
+class {}
+footprint {hx:0.0500,hz:0.0500,y0:0,y1:0.1890}
+plugs []
+params reserved=[] tags=[tag:in:BOOL]
+lamps [lamp] animates=false
+  link foot {shape:cylinder}
+  link stem {shape:cylinder}
+  link base {shape:cylinder}
+  link core {shape:cylinder}
+  link lamp {lamps:[lamp],shape:cylinder}
+  link ring {shape:cylinder}
+  link ringTop {shape:cylinder}
+  link cap {shape:cylinder}
+  link dome {shape:cone}
+  link shell {body:true,hidden:true,shape:box}
+
+## oip.led-red (rig)
+class {}
+footprint {hx:0.0500,hz:0.0500,y0:0,y1:0.1890}
+plugs []
+params reserved=[] tags=[tag:in:BOOL]
+lamps [lamp] animates=false
+  link foot {shape:cylinder}
+  link stem {shape:cylinder}
+  link base {shape:cylinder}
+  link core {shape:cylinder}
+  link lamp {lamps:[lamp],shape:cylinder}
+  link ring {shape:cylinder}
+  link ringTop {shape:cylinder}
+  link cap {shape:cylinder}
+  link dome {shape:cone}
+  link shell {body:true,hidden:true,shape:box}
+
 ## oip.light-curtain (rig)
 class {}
 footprint {hx:0.7850,hz:0.0550,y0:0,y1:1.4000}
@@ -514,6 +565,26 @@ lamps [fault,run] animates=false
   link fault {lamps:[fault],shape:box}
   link terminals {shape:box}
   link shell {body:true,hidden:true,shape:box}
+
+## oip.mounting-bracket (rig)
+class {}
+footprint {hx:0.0600,hz:0.0600,y0:0,y1:0.1500}
+plugs []
+params reserved=[] tags=[]
+lamps [] animates=false
+  link back {body:true,shape:box}
+  link shelf {body:true,shape:box}
+  link rib {shape:box}
+
+## oip.mounting-plate (rig)
+class {}
+footprint {hx:0.2500,hz:0.0600,y0:0,y1:0.4000}
+plugs []
+params reserved=[] tags=[]
+lamps [] animates=false
+  link plate {body:true,shape:box}
+  link footL {shape:box}
+  link footR {shape:box}
 
 ## oip.pallet (cargo)
 class {}
@@ -899,6 +970,16 @@ lamps [beacon] animates=false
   drawn[8] {material:alu,rides:carriage}
   drawn[9] {material:dark,rides:carriage}
   drawn[10] {material:film,rides:carriage}
+
+## oip.support-post (rig)
+class {}
+footprint {hx:0.1000,hz:0.1000,y0:0,y1:1.0000}
+plugs []
+params reserved=[] tags=[]
+lamps [] animates=false
+  link base {body:true,shape:box}
+  link pole {body:true,shape:cylinder}
+  link cap {body:true,shape:box}
 
 ## oip.turntable-conveyor (rig)
 class {conveyor:true,rotatingDeck:true,tailOrigin:false}

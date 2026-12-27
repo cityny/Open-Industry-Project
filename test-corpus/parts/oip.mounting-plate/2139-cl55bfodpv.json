@@ -1,0 +1,161 @@
+{
+  "format": 6,
+  "id": "oip.mounting-plate",
+  "name": "Mounting Plate",
+  "params": {
+    "width": {
+      "type": "number",
+      "default": 0.5,
+      "min": 0.15,
+      "max": 1.6,
+      "step": 0.05,
+      "label": "Width (m)",
+      "desc": "Across the plate."
+    },
+    "height": {
+      "type": "number",
+      "default": 0.4,
+      "min": 0.15,
+      "max": 1.6,
+      "step": 0.05,
+      "label": "Height (m)",
+      "desc": "Up the plate."
+    },
+    "color": {
+      "type": "color",
+      "default": "#b9bcc0",
+      "label": "Colour",
+      "group": "Face",
+      "desc": "The paint of the plate."
+    }
+  },
+  "behavior": "// Mounting Plate - a flat plate that stands on the floor on two feet, or hangs on a wall (aimed at a wall it seats back-first, like any Panel\n// part). Push buttons, pilot lights, selectors and the HMI mount on its face. Width and height are params. Generic shapes drawn for this\n// project. This is the part's source. npm run build-parts writes behavior.ts and rig.json beside it.\n\ndefinePart({\n  params: {\n    width: { type: 'number', default: 0.5, min: 0.15, max: 1.6, step: 0.05, label: 'Width (m)', desc: 'Across the plate.' },\n    height: { type: 'number', default: 0.4, min: 0.15, max: 1.6, step: 0.05, label: 'Height (m)', desc: 'Up the plate.' },\n    color: { type: 'color', default: '#b9bcc0', label: 'Colour', group: 'Face', desc: 'The paint of the plate.' },\n  },\n  step() {},\n})\n",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "plate",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.5,
+            0.4,
+            0.012
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "width",
+              "scale": 1
+            },
+            {
+              "axis": 1,
+              "param": "height",
+              "scale": 1
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0.2,
+          0.006
+        ],
+        "offsetParams": [
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 0.5
+          }
+        ],
+        "color": [
+          0.4851,
+          0.5029,
+          0.5271
+        ],
+        "colorParam": "color"
+      },
+      {
+        "name": "footL",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.04,
+            0.03,
+            0.12
+          ]
+        },
+        "offset": [
+          -0.2,
+          0.015,
+          0.06
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "width",
+            "scale": -0.5,
+            "add": 0.05
+          }
+        ],
+        "color": [
+          0.2664,
+          0.2918,
+          0.3185
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "footR",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.04,
+            0.03,
+            0.12
+          ]
+        },
+        "offset": [
+          0.2,
+          0.015,
+          0.06
+        ],
+        "offsetParams": [
+          {
+            "axis": 0,
+            "param": "width",
+            "scale": 0.5,
+            "add": -0.05
+          }
+        ],
+        "color": [
+          0.2664,
+          0.2918,
+          0.3185
+        ],
+        "collision": "none"
+      }
+    ],
+    "joints": [],
+    "bounds": {
+      "length": 0.5,
+      "width": 0.12,
+      "top": 0.4,
+      "params": [
+        {
+          "field": "length",
+          "param": "width"
+        },
+        {
+          "field": "top",
+          "param": "height"
+        }
+      ]
+    }
+  },
+  "category": "Panel",
+  "materials": [],
+  "sdk": {
+    "level": 23,
+    "of": "v2:1780:1svucv37334"
+  }
+}

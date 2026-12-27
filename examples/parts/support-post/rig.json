@@ -1,0 +1,145 @@
+{
+  "id": "oip.support-post",
+  "name": "Support Post",
+  "category": "Structure",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "base",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.2,
+            0.012,
+            0.2
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "base",
+              "scale": 1
+            },
+            {
+              "axis": 2,
+              "param": "base",
+              "scale": 1
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0.006,
+          0
+        ],
+        "color": [
+          0.2664,
+          0.2918,
+          0.3185
+        ],
+        "colorParam": "color"
+      },
+      {
+        "name": "pole",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.03,
+          "height": 0.976,
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "diameter",
+              "scale": 0.5
+            },
+            {
+              "axis": 1,
+              "param": "height",
+              "add": -0.024
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0.5,
+          0
+        ],
+        "offsetParams": [
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 0.5
+          }
+        ],
+        "color": [
+          0.2664,
+          0.2918,
+          0.3185
+        ],
+        "colorParam": "color"
+      },
+      {
+        "name": "cap",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.16,
+            0.012,
+            0.16
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "base",
+              "scale": 0.8
+            },
+            {
+              "axis": 2,
+              "param": "base",
+              "scale": 0.8
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0.994,
+          0
+        ],
+        "offsetParams": [
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 1,
+            "add": -0.006
+          }
+        ],
+        "color": [
+          0.2664,
+          0.2918,
+          0.3185
+        ],
+        "colorParam": "color"
+      }
+    ],
+    "joints": [],
+    "bounds": {
+      "length": 0.2,
+      "width": 0.2,
+      "top": 1,
+      "params": [
+        {
+          "field": "length",
+          "param": "base"
+        },
+        {
+          "field": "width",
+          "param": "base"
+        },
+        {
+          "field": "top",
+          "param": "height"
+        }
+      ]
+    }
+  },
+  "materials": []
+}

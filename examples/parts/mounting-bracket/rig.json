@@ -1,0 +1,167 @@
+{
+  "id": "oip.mounting-bracket",
+  "name": "Mounting Bracket",
+  "category": "Panel",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "back",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.12,
+            0.15,
+            0.006
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "width",
+              "scale": 1
+            },
+            {
+              "axis": 1,
+              "param": "height",
+              "scale": 1
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0.075,
+          0.003
+        ],
+        "offsetParams": [
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 0.5
+          }
+        ],
+        "color": [
+          0.2664,
+          0.2918,
+          0.3185
+        ],
+        "colorParam": "color"
+      },
+      {
+        "name": "shelf",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.12,
+            0.006,
+            0.12
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "width",
+              "scale": 1
+            },
+            {
+              "axis": 2,
+              "param": "depth",
+              "scale": 1
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0.147,
+          0.06
+        ],
+        "offsetParams": [
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 1,
+            "add": -0.003
+          },
+          {
+            "axis": 2,
+            "param": "depth",
+            "scale": 0.5
+          }
+        ],
+        "color": [
+          0.2664,
+          0.2918,
+          0.3185
+        ],
+        "colorParam": "color"
+      },
+      {
+        "name": "rib",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.006,
+            0.09,
+            0.072
+          ],
+          "sizeParams": [
+            {
+              "axis": 1,
+              "param": "height",
+              "scale": 0.6
+            },
+            {
+              "axis": 2,
+              "param": "depth",
+              "scale": 0.6
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0.105,
+          0.042
+        ],
+        "offsetParams": [
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 0.7
+          },
+          {
+            "axis": 2,
+            "param": "depth",
+            "scale": 0.3,
+            "add": 0.006
+          }
+        ],
+        "color": [
+          0.2664,
+          0.2918,
+          0.3185
+        ],
+        "colorParam": "color",
+        "collision": "none"
+      }
+    ],
+    "joints": [],
+    "bounds": {
+      "length": 0.12,
+      "width": 0.12,
+      "top": 0.15,
+      "params": [
+        {
+          "field": "length",
+          "param": "width"
+        },
+        {
+          "field": "width",
+          "param": "depth"
+        },
+        {
+          "field": "top",
+          "param": "height"
+        }
+      ]
+    }
+  },
+  "materials": []
+}

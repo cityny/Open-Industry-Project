@@ -1,0 +1,209 @@
+{
+  "format": 6,
+  "id": "oip.mounting-bracket",
+  "name": "Mounting Bracket",
+  "params": {
+    "width": {
+      "type": "number",
+      "default": 0.12,
+      "min": 0.05,
+      "max": 0.6,
+      "step": 0.01,
+      "label": "Width (m)",
+      "desc": "Across the wall."
+    },
+    "height": {
+      "type": "number",
+      "default": 0.15,
+      "min": 0.06,
+      "max": 0.6,
+      "step": 0.01,
+      "label": "Back plate height (m)",
+      "desc": "How tall the plate against the wall is."
+    },
+    "depth": {
+      "type": "number",
+      "default": 0.12,
+      "min": 0.05,
+      "max": 0.6,
+      "step": 0.01,
+      "label": "Shelf depth (m)",
+      "desc": "How far the shelf sticks out from the wall."
+    },
+    "color": {
+      "type": "color",
+      "default": "#8d9399",
+      "label": "Colour",
+      "group": "Face",
+      "desc": "The paint of the bracket."
+    }
+  },
+  "behavior": "// Mounting Bracket - an L bracket for a wall or a cabinet side: a back plate that sits flat on the surface and a shelf that sticks out\n// from the top of it. A light, a sensor or a small device sits on the shelf. Aimed at a wall it seats back-first (Panel parts do).\n// Width, height and shelf depth are params. Generic shapes drawn for this project.\n// This is the part's source. npm run build-parts writes behavior.ts and rig.json beside it.\n\ndefinePart({\n  params: {\n    width: { type: 'number', default: 0.12, min: 0.05, max: 0.6, step: 0.01, label: 'Width (m)', desc: 'Across the wall.' },\n    height: { type: 'number', default: 0.15, min: 0.06, max: 0.6, step: 0.01, label: 'Back plate height (m)', desc: 'How tall the plate against the wall is.' },\n    depth: { type: 'number', default: 0.12, min: 0.05, max: 0.6, step: 0.01, label: 'Shelf depth (m)', desc: 'How far the shelf sticks out from the wall.' },\n    color: { type: 'color', default: '#8d9399', label: 'Colour', group: 'Face', desc: 'The paint of the bracket.' },\n  },\n  step() {},\n})\n",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "back",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.12,
+            0.15,
+            0.006
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "width",
+              "scale": 1
+            },
+            {
+              "axis": 1,
+              "param": "height",
+              "scale": 1
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0.075,
+          0.003
+        ],
+        "offsetParams": [
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 0.5
+          }
+        ],
+        "color": [
+          0.2664,
+          0.2918,
+          0.3185
+        ],
+        "colorParam": "color"
+      },
+      {
+        "name": "shelf",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.12,
+            0.006,
+            0.12
+          ],
+          "sizeParams": [
+            {
+              "axis": 0,
+              "param": "width",
+              "scale": 1
+            },
+            {
+              "axis": 2,
+              "param": "depth",
+              "scale": 1
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0.147,
+          0.06
+        ],
+        "offsetParams": [
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 1,
+            "add": -0.003
+          },
+          {
+            "axis": 2,
+            "param": "depth",
+            "scale": 0.5
+          }
+        ],
+        "color": [
+          0.2664,
+          0.2918,
+          0.3185
+        ],
+        "colorParam": "color"
+      },
+      {
+        "name": "rib",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.006,
+            0.09,
+            0.072
+          ],
+          "sizeParams": [
+            {
+              "axis": 1,
+              "param": "height",
+              "scale": 0.6
+            },
+            {
+              "axis": 2,
+              "param": "depth",
+              "scale": 0.6
+            }
+          ]
+        },
+        "offset": [
+          0,
+          0.105,
+          0.042
+        ],
+        "offsetParams": [
+          {
+            "axis": 1,
+            "param": "height",
+            "scale": 0.7
+          },
+          {
+            "axis": 2,
+            "param": "depth",
+            "scale": 0.3,
+            "add": 0.006
+          }
+        ],
+        "color": [
+          0.2664,
+          0.2918,
+          0.3185
+        ],
+        "colorParam": "color",
+        "collision": "none"
+      }
+    ],
+    "joints": [],
+    "bounds": {
+      "length": 0.12,
+      "width": 0.12,
+      "top": 0.15,
+      "params": [
+        {
+          "field": "length",
+          "param": "width"
+        },
+        {
+          "field": "width",
+          "param": "depth"
+        },
+        {
+          "field": "top",
+          "param": "height"
+        }
+      ]
+    }
+  },
+  "category": "Panel",
+  "materials": [],
+  "sdk": {
+    "level": 23,
+    "of": "v2:2367:iqt61ay9v8"
+  }
+}

@@ -1,0 +1,241 @@
+{
+  "format": 6,
+  "id": "oip.led-red",
+  "name": "Indicator LED Red",
+  "params": {
+    "on": {
+      "type": "boolean",
+      "default": false,
+      "label": "Lit",
+      "group": "Start state",
+      "desc": "Lit when no program drives the tag below. Use switches it by hand."
+    },
+    "tag": {
+      "type": "tag",
+      "dir": "in",
+      "stType": "BOOL",
+      "autoWhenDriven": true,
+      "default": "",
+      "label": "LED tag (BOOL)",
+      "group": "Comms",
+      "desc": "The program sets this BOOL TRUE to light the LED and FALSE to put it out. While a program drives it, the program owns the light and a hand Use is refused."
+    }
+  },
+  "behavior": "// Indicator LED Red - a single-colour (red) indicator on the Stack Light's tower. One BOOL tag lights it from the PLC; with no program driving the\n// tag, the Lit param is its state and Use switches it by hand. Generic shapes drawn for this project.\n// This is the part's source. npm run build-parts writes behavior.ts and rig.json beside it.\n\n// ---- from examples/parts/_shared/ledLamp.js ----\n/** a 0xRRGGBB colour as linear r,g,b */\n\n/** The tower's links: foot, stem, base, a core, one lens that is the lamp, a seam ring, cap and roof, and the hidden solid. */\n\n/** The params every LED has: one BOOL tag the program drives, and the state it takes when no program does. */\nconst LED_PARAMS = {\n  on: { type: 'boolean', default: false, label: 'Lit', group: 'Start state', desc: 'Lit when no program drives the tag below. Use switches it by hand.' },\n  tag: { type: 'tag', dir: 'in', stType: 'BOOL', autoWhenDriven: true, default: '', label: 'LED tag (BOOL)', group: 'Comms', desc: 'The program sets this BOOL TRUE to light the LED and FALSE to put it out. While a program drives it, the program owns the light and a hand Use is refused.' },\n}\n\n/** One LED's logic: the tag lights it while a program drives the tag, otherwise the Lit param, which Use flips by hand. */\nfunction ledStep(ctx, held) {\n  const auto = ctx.tagDriven(ctx.params.tag)\n  const lit = auto ? ctx.readTag(ctx.params.tag) : held\n  ctx.report('on', lit)\n  ctx.lamps.lamp = lit\n}\n\nlet held = false\n\ndefinePart({\n  interactive: true,\n  lamps: ['lamp'],\n  params: LED_PARAMS,\n  init(ctx) {\n    held = !!ctx.params.on\n  },\n  step(ctx) {\n    if (ctx.used() && !ctx.tagDriven(ctx.params.tag)) held = !held\n    ledStep(ctx, held)\n  },\n})\n",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "foot",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.05,
+          "height": 0.012
+        },
+        "offset": [
+          0,
+          0.006,
+          0
+        ],
+        "color": [
+          0.0086,
+          0.0091,
+          0.011
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "stem",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.013,
+          "height": 0.08800000000000001
+        },
+        "offset": [
+          0,
+          0.05600000000000001,
+          0
+        ],
+        "color": [
+          0.0086,
+          0.0091,
+          0.011
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "base",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.035,
+          "height": 0.025
+        },
+        "offset": [
+          0,
+          0.1125,
+          0
+        ],
+        "color": [
+          0.0086,
+          0.0091,
+          0.011
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "core",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.029000000000000005,
+          "height": 0.05
+        },
+        "offset": [
+          0,
+          0.15,
+          0
+        ],
+        "color": [
+          0.792,
+          0.819,
+          0.933
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "lamp",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.035,
+          "height": 0.05
+        },
+        "offset": [
+          0,
+          0.15,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.6724,
+              0.0212,
+              0.0212
+            ],
+            "offColor": [
+              0.3198,
+              0.0919,
+              0.0919
+            ],
+            "opacity": 0.9216
+          }
+        ]
+      },
+      {
+        "name": "ring",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.036500000000000005,
+          "height": 0.006
+        },
+        "offset": [
+          0,
+          0.125,
+          0
+        ],
+        "color": [
+          0.0086,
+          0.0091,
+          0.011
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "ringTop",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.036500000000000005,
+          "height": 0.006
+        },
+        "offset": [
+          0,
+          0.175,
+          0
+        ],
+        "color": [
+          0.0086,
+          0.0091,
+          0.011
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "cap",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.03150000000000001,
+          "height": 0.014
+        },
+        "offset": [
+          0,
+          0.182,
+          0
+        ],
+        "color": [
+          0.0086,
+          0.0091,
+          0.011
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "dome",
+        "shape": {
+          "kind": "cone",
+          "radius": 0.0315,
+          "height": 0.012
+        },
+        "offset": [
+          0,
+          0.195,
+          0
+        ],
+        "color": [
+          0.0086,
+          0.0091,
+          0.011
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "shell",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.07300000000000001,
+            0.189,
+            0.07300000000000001
+          ]
+        },
+        "offset": [
+          0,
+          0.0945,
+          0
+        ],
+        "hidden": true
+      }
+    ],
+    "joints": [],
+    "bounds": {
+      "length": 0.1,
+      "width": 0.1,
+      "top": 0.189
+    }
+  },
+  "category": "Devices",
+  "interactive": true,
+  "materials": [],
+  "sdk": {
+    "level": 23,
+    "of": "v2:3509:dz87n9yam6"
+  }
+}

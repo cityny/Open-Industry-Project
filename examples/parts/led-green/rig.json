@@ -1,0 +1,215 @@
+{
+  "id": "oip.led-green",
+  "name": "Indicator LED Green",
+  "category": "Devices",
+  "geometry": {
+    "kind": "rig",
+    "links": [
+      {
+        "name": "foot",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.05,
+          "height": 0.012
+        },
+        "offset": [
+          0,
+          0.006,
+          0
+        ],
+        "color": [
+          0.0086,
+          0.0091,
+          0.011
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "stem",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.013,
+          "height": 0.08800000000000001
+        },
+        "offset": [
+          0,
+          0.05600000000000001,
+          0
+        ],
+        "color": [
+          0.0086,
+          0.0091,
+          0.011
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "base",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.035,
+          "height": 0.025
+        },
+        "offset": [
+          0,
+          0.1125,
+          0
+        ],
+        "color": [
+          0.0086,
+          0.0091,
+          0.011
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "core",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.029000000000000005,
+          "height": 0.05
+        },
+        "offset": [
+          0,
+          0.15,
+          0
+        ],
+        "color": [
+          0.792,
+          0.819,
+          0.933
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "lamp",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.035,
+          "height": 0.05
+        },
+        "offset": [
+          0,
+          0.15,
+          0
+        ],
+        "collision": "none",
+        "lamps": [
+          {
+            "emissive": [
+              0.0232,
+              0.3372,
+              0.0423
+            ],
+            "offColor": [
+              0.0926,
+              0.2025,
+              0.0993
+            ],
+            "opacity": 0.9216
+          }
+        ]
+      },
+      {
+        "name": "ring",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.036500000000000005,
+          "height": 0.006
+        },
+        "offset": [
+          0,
+          0.125,
+          0
+        ],
+        "color": [
+          0.0086,
+          0.0091,
+          0.011
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "ringTop",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.036500000000000005,
+          "height": 0.006
+        },
+        "offset": [
+          0,
+          0.175,
+          0
+        ],
+        "color": [
+          0.0086,
+          0.0091,
+          0.011
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "cap",
+        "shape": {
+          "kind": "cylinder",
+          "radius": 0.03150000000000001,
+          "height": 0.014
+        },
+        "offset": [
+          0,
+          0.182,
+          0
+        ],
+        "color": [
+          0.0086,
+          0.0091,
+          0.011
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "dome",
+        "shape": {
+          "kind": "cone",
+          "radius": 0.0315,
+          "height": 0.012
+        },
+        "offset": [
+          0,
+          0.195,
+          0
+        ],
+        "color": [
+          0.0086,
+          0.0091,
+          0.011
+        ],
+        "collision": "none"
+      },
+      {
+        "name": "shell",
+        "shape": {
+          "kind": "box",
+          "size": [
+            0.07300000000000001,
+            0.189,
+            0.07300000000000001
+          ]
+        },
+        "offset": [
+          0,
+          0.0945,
+          0
+        ],
+        "hidden": true
+      }
+    ],
+    "joints": [],
+    "bounds": {
+      "length": 0.1,
+      "width": 0.1,
+      "top": 0.189
+    }
+  },
+  "materials": []
+}

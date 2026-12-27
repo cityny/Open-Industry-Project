@@ -1,0 +1,25 @@
+// Indicator LED Red - a single-colour (red) indicator on the Stack Light's tower. One BOOL tag lights it from the PLC; with no program driving the
+// tag, the Lit param is its state and Use switches it by hand. Generic shapes drawn for this project.
+// This is the part's source. npm run build-parts writes behavior.ts and rig.json beside it.
+
+import { ledHex, ledLinks, ledStep, LED_BOUNDS, LED_PARAMS } from '../_shared/ledLamp.js'
+
+const HUE = ledHex(0xd62828)
+let held = false
+
+definePart({
+  manifest: { id: 'oip.led-red', name: 'Indicator LED Red', category: 'Devices' },
+  interactive: true,
+  lamps: ['lamp'],
+  params: LED_PARAMS,
+  rig() {
+    return { links: ledLinks(HUE), joints: [], bounds: LED_BOUNDS }
+  },
+  init(ctx) {
+    held = !!ctx.params.on
+  },
+  step(ctx) {
+    if (ctx.used() && !ctx.tagDriven(ctx.params.tag)) held = !held
+    ledStep(ctx, held)
+  },
+})
